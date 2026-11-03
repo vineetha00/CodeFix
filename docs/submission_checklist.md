@@ -32,6 +32,6 @@ real-model runs or your own judgment and cannot be completed offline.
 - [ ] **YOU** Check `docs/plan.md` fits one page when printed or exported
 - [ ] **YOU** Fresh-clone test on another folder or machine
 - [ ] **YOU** Make sure the instructor can open the repo (add them if it is private), and that `.env` is not committed
-- [ ] **YOU** Push to GitHub as `vineetha00/codefix-agent` (the README clone URL already uses that name)
+- [ ] **YOU** Push to the course assignment repo (`usc-agentic/...-vineetha00`, already in the README clone URL), then run `gh student submit`
 - [ ] **YOU** Git tag, then submit repo URL + exact commit hash through the LMS:
       `git tag v1-first-version && git push --tags && git rev-parse HEAD`

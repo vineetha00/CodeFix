@@ -17,7 +17,7 @@ that is measured below).
 Requires Python 3.11 or newer and Git.
 
 ```bash
-git clone https://github.com/vineetha00/codefix-agent.git && cd codefix-agent
+git clone https://github.com/usc-agentic/ee599-designing-and-building-autonomous-ee599-agentic-applic-vineetha00.git codefix-agent && cd codefix-agent
 python3 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -e .
