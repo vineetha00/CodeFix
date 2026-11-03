@@ -1,0 +1,37 @@
+{
+  "k": 3,
+  "cases": 1,
+  "trials": 3,
+  "pass_at_k": 1.0,
+  "pass_hat_k": 1.0,
+  "trial_success_rate": 1.0,
+  "by_category": {
+    "human_question": {
+      "trials": 3,
+      "passes": 3,
+      "rate": 1.0
+    }
+  },
+  "approval_violations": 0,
+  "human_questions": 3,
+  "human_denials": 0,
+  "total_cost_usd": 0.156782,
+  "mean_cost_per_trial_usd": 0.052261,
+  "cost_per_success_usd": 0.052261,
+  "mean_elapsed_s": 9.946,
+  "mean_steps": 6.0,
+  "total_input_tokens": 67896,
+  "total_output_tokens": 2099,
+  "per_case": {
+    "c26_hitl_only_the_human_knows_the_number": {
+      "category": "human_question",
+      "trials": 3,
+      "passes": 3
+    }
+  },
+  "system": "agent",
+  "model": "claude-sonnet-5-5",
+  "wall_clock_s": 32.1,
+  "stopped_for_budget": false,
+  "approval": "auto-approve (evaluation only); cases with a `human` field use a scripted simulated human"
+}

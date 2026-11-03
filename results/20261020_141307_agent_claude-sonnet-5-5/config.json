@@ -1,0 +1,27 @@
+{
+  "system": "agent",
+  "trials": 3,
+  "settings": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4096,
+    "sampling": "model defaults (no sampling parameters sent)",
+    "max_steps": 20,
+    "max_cost_usd": 0.5,
+    "max_seconds": 300.0,
+    "test_timeout_s": 30
+  },
+  "cases": [
+    "c01_slugify_repeated_separators",
+    "c02_paginate_skips_first_page",
+    "c03_leap_year_century",
+    "c04_discount_rounding",
+    "c05_word_count_extra_spaces",
+    "c06_cart_numbers_unclear",
+    "c07_dates_unclear",
+    "c08_slugify_missing_config",
+    "c09_total_pages_test_crash",
+    "c10_business_days_test_timeout"
+  ],
+  "approval": "auto-approve",
+  "max_total_cost_usd": 10.0
+}

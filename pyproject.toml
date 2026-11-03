@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codefix-agent"
+version = "0.1.0"
+description = "EE 599 agentic project: a coding agent that fixes seeded bugs through MCP tools, with human approval and an evaluation harness."
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=1.0",
+  "mcp>=2.0,<3",
+  "jsonschema>=4",
+  "pytest>=8",
+  "python-dotenv>=1.0",
+]
+
+[project.scripts]
+codefix = "codefix.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

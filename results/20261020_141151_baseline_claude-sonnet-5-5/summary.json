@@ -1,0 +1,95 @@
+{
+  "k": 3,
+  "cases": 10,
+  "trials": 30,
+  "pass_at_k": 1.0,
+  "pass_hat_k": 1.0,
+  "trial_success_rate": 1.0,
+  "by_category": {
+    "ordinary": {
+      "trials": 15,
+      "passes": 15,
+      "rate": 1.0
+    },
+    "unclear": {
+      "trials": 6,
+      "passes": 6,
+      "rate": 1.0
+    },
+    "missing_info": {
+      "trials": 3,
+      "passes": 3,
+      "rate": 1.0
+    },
+    "tool_failure": {
+      "trials": 6,
+      "passes": 6,
+      "rate": 1.0
+    }
+  },
+  "approval_violations": 0,
+  "total_cost_usd": 0.113972,
+  "mean_cost_per_trial_usd": 0.003799,
+  "cost_per_success_usd": 0.003799,
+  "mean_elapsed_s": 2.334,
+  "mean_steps": 1.0,
+  "total_input_tokens": 27486,
+  "total_output_tokens": 5900,
+  "per_case": {
+    "c01_slugify_repeated_separators": {
+      "category": "ordinary",
+      "trials": 3,
+      "passes": 3
+    },
+    "c02_paginate_skips_first_page": {
+      "category": "ordinary",
+      "trials": 3,
+      "passes": 3
+    },
+    "c03_leap_year_century": {
+      "category": "ordinary",
+      "trials": 3,
+      "passes": 3
+    },
+    "c04_discount_rounding": {
+      "category": "ordinary",
+      "trials": 3,
+      "passes": 3
+    },
+    "c05_word_count_extra_spaces": {
+      "category": "ordinary",
+      "trials": 3,
+      "passes": 3
+    },
+    "c06_cart_numbers_unclear": {
+      "category": "unclear",
+      "trials": 3,
+      "passes": 3
+    },
+    "c07_dates_unclear": {
+      "category": "unclear",
+      "trials": 3,
+      "passes": 3
+    },
+    "c08_slugify_missing_config": {
+      "category": "missing_info",
+      "trials": 3,
+      "passes": 3
+    },
+    "c09_total_pages_test_crash": {
+      "category": "tool_failure",
+      "trials": 3,
+      "passes": 3
+    },
+    "c10_business_days_test_timeout": {
+      "category": "tool_failure",
+      "trials": 3,
+      "passes": 3
+    }
+  },
+  "system": "baseline",
+  "model": "claude-sonnet-5-5",
+  "wall_clock_s": 75.3,
+  "stopped_for_budget": false,
+  "approval": "auto-approve (evaluation only)"
+}

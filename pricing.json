@@ -1,0 +1,16 @@
+{
+  "_note": "USD per million tokens. claude-sonnet-5-5 checked against Anthropic's pricing page (https://platform.claude.com/docs/en/about-claude/pricing) on 2026-11-02. Re-check that page before large runs and edit these numbers if they changed.",
+  "models": {
+    "claude-sonnet-5-5": {
+      "input_per_mtok": 2.00,
+      "output_per_mtok": 10.00
+    },
+    "claude-haiku-5-5": {
+      "input_per_mtok": 0.10,
+      "output_per_mtok": 0.50,
+      "long_prompt_threshold_tokens": 100000,
+      "long_input_per_mtok": 0.50,
+      "long_output_per_mtok": 2.50
+    }
+  }
+}
