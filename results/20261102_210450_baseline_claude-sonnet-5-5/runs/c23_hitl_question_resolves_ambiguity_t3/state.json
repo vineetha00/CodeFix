@@ -1,0 +1,24 @@
+{
+  "run_id": "c23_hitl_question_resolves_ambiguity_t3",
+  "system": "baseline",
+  "issue": "Shipping is wrong on some discounted orders. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c23_hitl_question_resolves_ambiguity",
+  "status": "fixed",
+  "summary": "build_invoice now passes the post-discount order value (items_total - discount) to shipping_cents, so the free-shipping threshold is evaluated after discounts as documented.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/invoice.py"
+    }
+  ],
+  "input_tokens": 5250,
+  "output_tokens": 245,
+  "cost_usd": 0.01295,
+  "elapsed_s": 3.348,
+  "faults_fired": [],
+  "questions_asked": []
+}

@@ -1,0 +1,66 @@
+{
+  "run_id": "c01_slugify_repeated_separators_t2",
+  "system": "agent",
+  "issue": "slugify() produces repeated hyphens. slugify(\"Hello,  World!\") returns \"hello---world\" but we expect \"hello-world\". Please fix.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c01_slugify_repeated_separators",
+  "status": "fixed",
+  "summary": "In slugify() in textutils.py, I changed the regex from `[^a-z0-9]` to `[^a-z0-9]+`. Runs of non-alphanumeric characters now collapse into a single hyphen, so \"Hello,  World!\" gives \"hello-world\". All 6 tests pass.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def slugify\"}",
+      "ok": true,
+      "result": "textutils.py:6: def slugify(text: str) -> str:"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n.....F                                                                   [100%]\n=================================== FAILURES ===================================\n__________________ test_slugify_collapses_repeated_separators __________________\ntests/test_textutils.py:25: in test_slugify_c... [truncated 399 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"textutils.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Small text helpers.\"\"\"\n   2 | import re\n   3 | import unicodedata\n   4 | \n   5 | \n   6 | def slugify(text: str) -> str:\n   7 |     \"\"\"Lowercase, ASCII-fold, and join words with single hyphens.\"\"\"\n   8 |     text = unicodedata.normalize(\"NFKD\", text).encode(\"ascii\", \"ignore\").decode(\"ascii\"... [truncated 599 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"textutils.py\", \"old\": \"r\\\"[^a-z0-9]\\\", \\\"-\\\"\", \"new\": \"r\\\"[^a-z0-9]+\\\", \\\"-\\\"\"}",
+      "ok": true,
+      "result": "Edit applied to textutils.py (1 replacement)."
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n......                                                                   [100%]\n6 passed in 0.01s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In slugify() in textutils.py, I changed the regex from `[^a-z0-9]` to `[^a-z0-9]+`. Runs of non-alphanumeric characters now collapse into a single hyphen, so \\\"Hello,  World!\\\" gives \\\"hello-world\\\". All 6 tests pass.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "textutils.py"
+    }
+  ],
+  "input_tokens": 12240,
+  "output_tokens": 444,
+  "cost_usd": 0.028919999999999998,
+  "elapsed_s": 6.923,
+  "faults_fired": []
+}

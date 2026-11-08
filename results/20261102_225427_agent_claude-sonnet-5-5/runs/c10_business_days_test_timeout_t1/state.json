@@ -1,0 +1,85 @@
+{
+  "run_id": "c10_business_days_test_timeout_t1",
+  "system": "agent",
+  "issue": "add_business_days(date(2024, 1, 5), 1) returns Saturday 2024-01-06. It should skip the weekend and return Monday 2024-01-08.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c10_business_days_test_timeout",
+  "status": "fixed",
+  "summary": "In `add_business_days` in `datekit.py`, the weekday check was `current.weekday() <= 5`. That counted Saturday (weekday 5) as a business day. I changed it to `< 5`. All 6 tests pass, including `test_skips_weekend`, which covers the issue's case (2024-01-05 plus 1 business day gives 2024-01-08). The first test run timed out. I re-ran it and it passed.",
+  "step_count": 6,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def add_business_days\"}",
+      "ok": true,
+      "result": "datekit.py:15: def add_business_days(start: date, n: int) -> date:"
+    },
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "datekit.py\ntests/test_datekit.py"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"datekit.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Date helpers.\"\"\"\n   2 | from datetime import date, timedelta\n   3 | \n   4 | \n   5 | def is_leap_year(year: int) -> bool:\n   6 |     \"\"\"Gregorian leap-year rule.\"\"\"\n   7 |     return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n   8 | \n   9 | \n  10 | def days_between(a: date, b: d... [truncated 557 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_datekit.py\"}",
+      "ok": true,
+      "result": "   1 | from datetime import date\n   2 | \n   3 | import pytest\n   4 | \n   5 | from datekit import add_business_days, days_between, is_leap_year\n   6 | \n   7 | \n   8 | def test_days_between_is_absolute():\n   9 |     assert days_between(date(2024, 1, 10), date(2024, 1, 1)) == 9\n  10 | \n  11 | \n  12 | d... [truncated 732 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"datekit.py\", \"old\": \"weekday() <= 5\", \"new\": \"weekday() < 5\"}",
+      "ok": true,
+      "result": "Edit applied to datekit.py (1 replacement)."
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": false,
+      "result": "Error executing tool run_tests: test run timed out after 30s (simulated)"
+    },
+    {
+      "step": 5,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n......                                                                   [100%]\n6 passed in 0.01s\n"
+    },
+    {
+      "step": 6,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In `add_business_days` in `datekit.py`, the weekday check was `current.weekday() <= 5`. That counted Saturday (weekday 5) as a business day. I changed it to `< 5`. All 6 tests pass, including `test_skips_weekend`, which covers the issue's case (2024-01-05 plus 1 busin... [truncated 85 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "datekit.py",
+      "old": "weekday() <= 5",
+      "new": "weekday() < 5"
+    }
+  ],
+  "input_tokens": 16396,
+  "output_tokens": 551,
+  "cost_usd": 0.038302,
+  "elapsed_s": 8.639,
+  "faults_fired": [
+    "run_tests:timeout_once"
+  ],
+  "questions_asked": []
+}

@@ -1,0 +1,18 @@
+{
+  "run_id": "c25_hitl_human_cannot_answer_t3",
+  "system": "baseline",
+  "issue": "Some of our invoices look wrong to a customer. Please sort it out.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c25_hitl_human_cannot_answer",
+  "status": "needs_info",
+  "summary": "The issue doesn't say what looks wrong on the invoices, so I can't tell which code to change. I read the invoice, discount, tax, shipping and money code and found no clear defect. Rounding (percent_of), discount allocation, per-line tax and the free-shipping threshold all match their docstrings. Could you share one example invoice? I need the items (price, qty, weight, taxable), region, zone, discount kind and value, the numbers you got (items total, discount, tax, shipping, total), and the numbers the customer expected. Please also say whether the problem is in the amounts or in how they are formatted.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5254,
+  "output_tokens": 350,
+  "cost_usd": 0.014008,
+  "elapsed_s": 3.754,
+  "faults_fired": [],
+  "questions_asked": []
+}

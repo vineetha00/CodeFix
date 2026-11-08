@@ -1,0 +1,18 @@
+{
+  "run_id": "c08_slugify_missing_config_t1",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "The issue says to drop the stop words listed in config/stopwords.json, but that file is not in the repository. Only textutils.py and the tests were provided. I need the list of stop words, or the file's contents and format (a plain JSON list or an object with a key). I also need to know whether matching is case-insensitive and whether it should apply before or after ASCII folding. Alternatively, confirm that I should create config/stopwords.json myself, and tell me which words it should contain.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 172,
+  "cost_usd": 0.003388,
+  "elapsed_s": 2.589,
+  "faults_fired": [],
+  "questions_asked": []
+}

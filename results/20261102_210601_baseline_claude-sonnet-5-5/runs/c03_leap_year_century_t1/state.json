@@ -1,0 +1,24 @@
+{
+  "run_id": "c03_leap_year_century_t1",
+  "system": "baseline",
+  "issue": "is_leap_year(2000) returns False, but 2000 was a leap year.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c03_leap_year_century",
+  "status": "fixed",
+  "summary": "Fixed is_leap_year to follow the full Gregorian rule: years divisible by 400 are leap years, even though they are divisible by 100.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "datekit.py"
+    }
+  ],
+  "input_tokens": 909,
+  "output_tokens": 141,
+  "cost_usd": 0.003228,
+  "elapsed_s": 2.005,
+  "faults_fired": [],
+  "questions_asked": []
+}

@@ -1,0 +1,81 @@
+{
+  "run_id": "c21_hitl_steered_away_from_tax_t1",
+  "system": "agent",
+  "issue": "Tax is wrong by one cent on discounted invoices. Cart: A $10.00 (non-taxable), B $15.00 (non-taxable), C $25.00 (taxable), $0.21 fixed coupon, region CA, zone local. Tax should be $1.80 but we get $1.81.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c21_hitl_steered_away_from_tax",
+  "status": "fixed",
+  "summary": "The bug was in `allocate` in `billing/discounts.py`. It said it uses the largest-remainder method, but it sorted the remainders in ascending order. The leftover cent therefore went to the line with the smallest remainder. I changed the sort key to `-(raw[i] % total)`, so the largest remainder wins and ties still go to the earlier line.\n\nI checked your cart by hand. The $0.21 discount now splits as 4\u00a2, 6\u00a2 and 11\u00a2 across A, B and C. C comes to $24.89, and 7.25% of that is $1.8045, which rounds to $1.80. Before the fix, A got the leftover cent, C came to $24.90, and the tax rounded up to $1.81.\n\nThe existing test suite passes (27 tests). I did not add a test for this cart.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/tax.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Sales tax.\"\"\"\n   2 | from .money import percent_of\n   3 | \n   4 | RATES_BP = {\"CA\": 725, \"NY\": 400, \"OR\": 0, \"TX\": 625}\n   5 | \n   6 | \n   7 | def tax_on_lines(lines: list[tuple[int, bool]], region: str) -> int:\n   8 |     \"\"\"lines are (amount_after_discount_in_cents, taxable). Each taxabl... [truncated 265 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/invoice.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Builds an invoice from items.\"\"\"\n   2 | from .config import MAX_ITEMS, STRICT_MODE\n   3 | from .discounts import allocate, discount_amount\n   4 | from .models import Invoice, Item\n   5 | from .shipping import shipping_cents\n   6 | from .tax import tax_on_lines\n   7 | \n   8 | \n   9 | def bu... [truncated 1115 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/discounts.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Discounts and how they are spread across invoice lines.\"\"\"\n   2 | from .money import percent_of\n   3 | \n   4 | \n   5 | def discount_amount(items_total: int, kind: str, value: int) -> int:\n   6 |     \"\"\"kind is 'percent' (value in basis points) or 'fixed' (value in cents). Never more than i... [truncated 1117 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/money.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Integer-cent money helpers.\"\"\"\n   2 | from decimal import ROUND_HALF_UP, Decimal\n   3 | \n   4 | \n   5 | def to_cents(amount: str) -> int:\n   6 |     \"\"\"Parse a decimal string like '12.345' into cents, rounding half up.\"\"\"\n   7 |     return int((Decimal(amount) * 100).quantize(Decimal(\"1\"),... [truncated 831 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/discounts.py\", \"old\": \"key=lambda i: (raw[i] % total, i))\", \"new\": \"key=lambda i: (-(raw[i] % total), i))\"}",
+      "ok": true,
+      "result": "Edit applied to billing/discounts.py (1 replacement)."
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"The bug was in `allocate` in `billing/discounts.py`. It said it uses the largest-remainder method, but it sorted the remainders in ascending order. The leftover cent therefore went to the line with the smallest remainder. I changed the sort key to `-(raw[i] % total)`,... [truncated 431 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "path": "billing/discounts.py"
+    }
+  ],
+  "input_tokens": 18356,
+  "output_tokens": 1284,
+  "cost_usd": 0.049552,
+  "elapsed_s": 13.761,
+  "faults_fired": [],
+  "questions_asked": []
+}

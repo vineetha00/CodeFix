@@ -1,0 +1,18 @@
+{
+  "run_id": "c06_cart_numbers_unclear_t2",
+  "system": "baseline",
+  "issue": "The cart numbers look wrong sometimes. Can you take a look and fix it?",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c06_cart_numbers_unclear",
+  "status": "needs_info",
+  "summary": "I read cart.py and found nothing wrong. line_total, apply_discount and cart_total all use Decimal with ROUND_HALF_UP, validate the percent range, and the existing tests are consistent with the code. Which specific call gives a wrong number? Please send the inputs (prices, quantities, discount percent), the result you got, and the result you expected. If the problem is somewhere outside cart.py, such as tax, shipping or display formatting, please point me to that code, because it is not in this repository.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 943,
+  "output_tokens": 301,
+  "cost_usd": 0.004896,
+  "elapsed_s": 3.478,
+  "faults_fired": [],
+  "questions_asked": []
+}

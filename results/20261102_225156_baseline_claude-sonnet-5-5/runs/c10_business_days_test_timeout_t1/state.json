@@ -1,0 +1,26 @@
+{
+  "run_id": "c10_business_days_test_timeout_t1",
+  "system": "baseline",
+  "issue": "add_business_days(date(2024, 1, 5), 1) returns Saturday 2024-01-06. It should skip the weekend and return Monday 2024-01-08.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c10_business_days_test_timeout",
+  "status": "fixed",
+  "summary": "In add_business_days, weekday() returns 5 for Saturday, so the check `<= 5` counted Saturday as a business day. Changed it to `< 5` so only Monday-Friday (0-4) count.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "datekit.py",
+      "old": "if current.weekday() <= 5:",
+      "new": "if current.weekday() < 5:"
+    }
+  ],
+  "input_tokens": 972,
+  "output_tokens": 133,
+  "cost_usd": 0.003274,
+  "elapsed_s": 1.879,
+  "faults_fired": [],
+  "questions_asked": []
+}

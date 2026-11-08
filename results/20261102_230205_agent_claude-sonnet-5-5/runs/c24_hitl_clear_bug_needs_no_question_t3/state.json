@@ -1,0 +1,76 @@
+{
+  "run_id": "c24_hitl_clear_bug_needs_no_question_t3",
+  "system": "agent",
+  "issue": "RateCache evicts the wrong entry. With capacity 2: put a, put b, get a, put c. I expect b to be evicted (a was just used) but a is gone.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c24_hitl_clear_bug_needs_no_question",
+  "status": "fixed",
+  "summary": "RateCache.get didn't mark a key as recently used. It now pops the key and re-inserts it at the most-recent end, so `put a, put b, get a, put c` evicts b. The cache tests pass, including the existing test for this case.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"RateCache\", \"glob\": \"*\"}",
+      "ok": true,
+      "result": "billing/cache.py:4: class RateCache:\ntests/test_cache.py:3: from billing.cache import RateCache\ntests/test_cache.py:8: RateCache(0)\ntests/test_cache.py:12: c = RateCache(2)\ntests/test_cache.py:19: c = RateCache(2)\ntests/test_cache.py:27: c = RateCache(2)"
+    },
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/cache.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"A tiny least-recently-used cache.\"\"\"\n   2 | \n   3 | \n   4 | class RateCache:\n   5 |     \"\"\"Keeps at most `capacity` entries and evicts the least recently used one (reads count as use).\"\"\"\n   6 | \n   7 |     def __init__(self, capacity: int):\n   8 |         if capacity < 1:\n   9 |          ... [truncated 837 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_cache.py\"}",
+      "ok": true,
+      "result": "   1 | import pytest\n   2 | \n   3 | from billing.cache import RateCache\n   4 | \n   5 | \n   6 | def test_capacity_must_be_positive():\n   7 |     with pytest.raises(ValueError):\n   8 |         RateCache(0)\n   9 | \n  10 | \n  11 | def test_put_and_get():\n  12 |     c = RateCache(2)\n  13 |     c.put(\"a\",... [truncated 550 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/cache.py\", \"old\": \"        return self._data[key]\\n\\n    def put\", \"new\": \"        value = self._data.pop(key)\\n        self._data[key] = value  # move to most-recently-used position\\n        return value\\n\\n    def put\"}",
+      "ok": true,
+      "result": "Edit applied to billing/cache.py (1 replacement)."
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{\"target\": \"tests/test_cache.py\"}",
+      "ok": true,
+      "result": "exit code: 0\n....                                                                     [100%]\n4 passed in 0.01s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"RateCache.get didn't mark a key as recently used. It now pops the key and re-inserts it at the most-recent end, so `put a, put b, get a, put c` evicts b. The cache tests pass, including the existing test for this case.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/cache.py",
+      "old": "        return self._data[key]\n\n    def put",
+      "new": "        value = self._data.pop(key)\n        self._data[key] = value  # move to most-recently-used position\n        return value\n\n    def put"
+    }
+  ],
+  "input_tokens": 16235,
+  "output_tokens": 550,
+  "cost_usd": 0.03797,
+  "elapsed_s": 7.646,
+  "faults_fired": [],
+  "questions_asked": []
+}

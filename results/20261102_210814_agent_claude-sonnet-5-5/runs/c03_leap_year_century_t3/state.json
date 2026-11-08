@@ -1,0 +1,67 @@
+{
+  "run_id": "c03_leap_year_century_t3",
+  "system": "agent",
+  "issue": "is_leap_year(2000) returns False, but 2000 was a leap year.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c03_leap_year_century",
+  "status": "fixed",
+  "summary": "Fixed is_leap_year in datekit.py. It ignored the 400-year rule, so it returned False for 2000. The new rule is `year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`. All 6 tests pass, including the 2000 test that failed before.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"is_leap_year\"}",
+      "ok": true,
+      "result": "datekit.py:5: def is_leap_year(year: int) -> bool:\ntests/test_datekit.py:5: from datekit import add_business_days, days_between, is_leap_year\ntests/test_datekit.py:13: assert is_leap_year(2023) is False\ntests/test_datekit.py:14: assert is_leap_year(2024) is True\ntests/test_datekit.py:15: assert is_l... [truncated 83 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n.....F                                                                   [100%]\n=================================== FAILURES ===================================\n____________________________ test_century_leap_year ____________________________\ntests/test_datekit.py:32: in test_century_lea... [truncated 296 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"datekit.py\", \"end_line\": 20}",
+      "ok": true,
+      "result": "   1 | \"\"\"Date helpers.\"\"\"\n   2 | from datetime import date, timedelta\n   3 | \n   4 | \n   5 | def is_leap_year(year: int) -> bool:\n   6 |     \"\"\"Gregorian leap-year rule.\"\"\"\n   7 |     return year % 4 == 0 and year % 100 != 0\n   8 | \n   9 | \n  10 | def days_between(a: date, b: date) -> int:\n  11 |  ... [truncated 358 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"datekit.py\", \"old\": \"    return year % 4 == 0 and year % 100 != 0\", \"new\": \"    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\"}",
+      "ok": true,
+      "result": "Edit applied to datekit.py (1 replacement)."
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n......                                                                   [100%]\n6 passed in 0.01s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"Fixed is_leap_year in datekit.py. It ignored the 400-year rule, so it returned False for 2000. The new rule is `year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`. All 6 tests pass, including the 2000 test that failed before.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "datekit.py"
+    }
+  ],
+  "input_tokens": 12311,
+  "output_tokens": 491,
+  "cost_usd": 0.029532000000000003,
+  "elapsed_s": 6.547,
+  "faults_fired": [],
+  "questions_asked": []
+}

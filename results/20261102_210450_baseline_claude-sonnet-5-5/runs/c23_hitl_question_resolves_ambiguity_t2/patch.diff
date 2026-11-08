@@ -1,0 +1,9 @@
+--- a/billing/invoice.py
++++ b/billing/invoice.py
+@@ -22,5 +22,5 @@
+     after = [s - d for s, d in zip(subtotals, shares)]
+     tax = tax_on_lines([(a, it.taxable) for a, it in zip(after, items)], region)
+     weight = sum(it.weight_g * it.qty for it in items)
+-    ship = shipping_cents(weight, zone, items_total)
++    ship = shipping_cents(weight, zone, items_total - discount)
+     return Invoice(items_total=items_total, discount_cents=discount, tax_cents=tax, shipping_cents=ship)

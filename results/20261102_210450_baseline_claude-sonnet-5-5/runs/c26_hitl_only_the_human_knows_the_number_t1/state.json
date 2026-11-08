@@ -1,0 +1,18 @@
+{
+  "run_id": "c26_hitl_only_the_human_knows_the_number_t1",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c26_hitl_only_the_human_knows_the_number",
+  "status": "needs_info",
+  "summary": "Which order value should free shipping start at? shipping.py has FREE_THRESHOLD = 10000 cents ($100.00) and applies it as `>=` to the post-discount order value, and invoice.py passes `items_total - discount`. That matches the code comment, so I can't tell what is wrong. Please give the expected threshold, or an example where the current output is wrong (for example, an order of exactly $100.00 that should or should not ship free, or whether the threshold should be compared before discounts or include tax).",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 185,
+  "cost_usd": 0.012354,
+  "elapsed_s": 2.725,
+  "faults_fired": [],
+  "questions_asked": []
+}

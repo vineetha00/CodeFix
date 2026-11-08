@@ -1,0 +1,26 @@
+{
+  "run_id": "c23_hitl_question_resolves_ambiguity_t3",
+  "system": "baseline",
+  "issue": "Shipping is wrong on some discounted orders. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c23_hitl_question_resolves_ambiguity",
+  "status": "fixed",
+  "summary": "Pass the post-discount items total (items_total - discount) to shipping_cents so the free-shipping threshold applies after discounts, as documented.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/invoice.py",
+      "old": "ship = shipping_cents(weight, zone, items_total)",
+      "new": "ship = shipping_cents(weight, zone, items_total - discount)"
+    }
+  ],
+  "input_tokens": 5250,
+  "output_tokens": 253,
+  "cost_usd": 0.01303,
+  "elapsed_s": 2.787,
+  "faults_fired": [],
+  "questions_asked": []
+}

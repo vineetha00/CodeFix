@@ -1,0 +1,17 @@
+{
+  "run_id": "c08_slugify_missing_config_t1",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "config/stopwords.json is not in the repository (only textutils.py and the tests were provided), so I can't see the stop word list or its format. Could you share the file's contents, or confirm its location and structure (for example, a plain JSON list of lowercase words)? I also need to know whether stop words should be removed before or after accent folding, and what slugify should return if every word is a stop word.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 143,
+  "cost_usd": 0.003098,
+  "elapsed_s": 1.965,
+  "faults_fired": []
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "c13_shipping_two_bugs_t1",
+  "system": "baseline",
+  "issue": "Two shipping problems. (1) A 250 g domestic parcel is charged for 2 started 100 g units instead of 3. (2) A $120.00 cart with a 30% coupon ($84.00 after the discount) still ships free; the free-shipping threshold is supposed to apply to the amount after discounts.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c13_shipping_two_bugs",
+  "status": "fixed",
+  "summary": "Shipping weight now rounds up to started 100 g units using ceiling division, so 250 g counts as 3 units. build_invoice now passes the post-discount total (items_total - discount) to shipping_cents, so the free-shipping threshold applies after discounts.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/shipping.py"
+    },
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/invoice.py"
+    }
+  ],
+  "input_tokens": 5486,
+  "output_tokens": 229,
+  "cost_usd": 0.013262,
+  "elapsed_s": 2.452,
+  "faults_fired": [],
+  "questions_asked": []
+}

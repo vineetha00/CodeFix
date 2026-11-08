@@ -1,0 +1,11 @@
+--- a/billing/discounts.py
++++ b/billing/discounts.py
+@@ -25,7 +25,7 @@
+     raw = [discount * s for s in subtotals]
+     shares = [r // total for r in raw]
+     leftover = discount - sum(shares)
+-    order = sorted(range(len(subtotals)), key=lambda i: (raw[i] % total, i))
++    order = sorted(range(len(subtotals)), key=lambda i: (-(raw[i] % total), i))
+     for i in order[:leftover]:
+         shares[i] += 1
+     return shares

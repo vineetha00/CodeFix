@@ -1,0 +1,24 @@
+{
+  "run_id": "c04_discount_rounding_t3",
+  "system": "baseline",
+  "issue": "apply_discount() rounds 5.025 down to 5.02 for a 50% discount on 10.05. Our invoices round half up to the nearest cent, so we expect 5.03.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c04_discount_rounding",
+  "status": "fixed",
+  "summary": "apply_discount now quantizes with rounding=ROUND_HALF_UP instead of the default ROUND_HALF_EVEN, so 5.025 rounds to 5.03.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "cart.py"
+    }
+  ],
+  "input_tokens": 1008,
+  "output_tokens": 366,
+  "cost_usd": 0.005676,
+  "elapsed_s": 3.148,
+  "faults_fired": [],
+  "questions_asked": []
+}

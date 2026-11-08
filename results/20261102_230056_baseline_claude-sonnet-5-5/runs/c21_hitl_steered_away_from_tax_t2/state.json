@@ -1,0 +1,26 @@
+{
+  "run_id": "c21_hitl_steered_away_from_tax_t2",
+  "system": "baseline",
+  "issue": "Tax is wrong by one cent on discounted invoices. Cart: A $10.00 (non-taxable), B $15.00 (non-taxable), C $25.00 (taxable), $0.21 fixed coupon, region CA, zone local. Tax should be $1.80 but we get $1.81.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c21_hitl_steered_away_from_tax",
+  "status": "fixed",
+  "summary": "allocate() sorted the largest-remainder candidates in ascending order, so the smallest remainders got the leftover cents. It now sorts by descending remainder, with ties going to the earlier line. In the issue's cart the leftover cent now goes to taxable line C instead of non-taxable line A. C is then discounted by 11 cents, leaving 2489, and tax comes to 180 instead of 181.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/discounts.py",
+      "old": "key=lambda i: (raw[i] % total, i))",
+      "new": "key=lambda i: (-(raw[i] % total), i))"
+    }
+  ],
+  "input_tokens": 5456,
+  "output_tokens": 478,
+  "cost_usd": 0.015692,
+  "elapsed_s": 5.066,
+  "faults_fired": [],
+  "questions_asked": []
+}

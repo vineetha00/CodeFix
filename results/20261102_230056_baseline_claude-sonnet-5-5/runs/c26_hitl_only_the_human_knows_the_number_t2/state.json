@@ -1,0 +1,18 @@
+{
+  "run_id": "c26_hitl_only_the_human_knows_the_number_t2",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c26_hitl_only_the_human_knows_the_number",
+  "status": "needs_info",
+  "summary": "Which order value should free shipping start at? The code in billing/shipping.py has FREE_THRESHOLD = 10000 cents ($100.00), applied to the order value after discounts and never to international parcels. The check uses >=, so an order of exactly $100.00 already ships free. I can't tell from the issue whether the threshold amount is wrong, the boundary should be strict (>), or the comparison should use a different value (for example, the pre-discount total). Please give the expected threshold and a concrete example, with the actual and expected shipping for it.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 198,
+  "cost_usd": 0.012484,
+  "elapsed_s": 2.79,
+  "faults_fired": [],
+  "questions_asked": []
+}

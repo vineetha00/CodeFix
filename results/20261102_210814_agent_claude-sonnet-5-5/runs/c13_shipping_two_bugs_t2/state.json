@@ -1,0 +1,86 @@
+{
+  "run_id": "c13_shipping_two_bugs_t2",
+  "system": "agent",
+  "issue": "Two shipping problems. (1) A 250 g domestic parcel is charged for 2 started 100 g units instead of 3. (2) A $120.00 cart with a 30% coupon ($84.00 after the discount) still ships free; the free-shipping threshold is supposed to apply to the amount after discounts.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c13_shipping_two_bugs",
+  "status": "fixed",
+  "summary": "I fixed both shipping bugs, and all 28 tests pass. I didn't reproduce the two cases from the issue separately, but the existing tests for them (`test_invoice.py`) are in the passing run.\n\n1. **Weight units:** `billing/shipping.py` used floor division (`weight_g // 100`), so 250 g counted as 2 units. It now rounds up (`-(-weight_g // 100)`), so 250 g counts as 3 started units.\n2. **Free-shipping threshold:** `billing/invoice.py` passed the pre-discount `items_total` to `shipping_cents`. It now passes `items_total - discount`, so the $120.00 cart with the 30% coupon is checked as $84.00 and no longer ships free.\n\nOne side effect of the rounding change: a 0 g parcel still costs only the base rate, but any weight over an exact multiple of 100 g now adds one more unit.\n\n",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"ship|threshold|100\"}",
+      "ok": true,
+      "result": "billing/invoice.py:5: from .shipping import shipping_cents\nbilling/invoice.py:25: ship = shipping_cents(weight, zone, items_total)\nbilling/invoice.py:26: return Invoice(items_total=items_total, discount_cents=discount, tax_cents=tax, shipping_cents=ship)\nbilling/models.py:23: shipping_cents: int\nbil... [truncated 2345 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/shipping.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Shipping charges.\"\"\"\n   2 | \n   3 | ZONES = {\"local\": (500, 2), \"domestic\": (900, 4), \"intl\": (2500, 12)}  # (base cents, cents per started 100 g)\n   4 | FREE_THRESHOLD = 10000  # cents; applies to the order value after discounts, not to international parcels\n   5 | \n   6 | \n   7 | def shi... [truncated 388 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/invoice.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Builds an invoice from items.\"\"\"\n   2 | from .config import MAX_ITEMS, STRICT_MODE\n   3 | from .discounts import allocate, discount_amount\n   4 | from .models import Invoice, Item\n   5 | from .shipping import shipping_cents\n   6 | from .tax import tax_on_lines\n   7 | \n   8 | \n   9 | def bu... [truncated 1104 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/shipping.py\", \"old\": \"weight_g // 100\", \"new\": \"-(-weight_g // 100)\"}",
+      "ok": true,
+      "result": "Edit applied to billing/shipping.py (1 replacement)."
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/invoice.py\", \"old\": \"zone, items_total)\", \"new\": \"zone, items_total - discount)\"}",
+      "ok": true,
+      "result": "Edit applied to billing/invoice.py (1 replacement)."
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n............................                                             [100%]\n28 passed in 0.03s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"I fixed both shipping bugs, and all 28 tests pass. I didn't reproduce the two cases from the issue separately, but the existing tests for them (`test_invoice.py`) are in the passing run.\\n\\n1. **Weight units:** `billing/shipping.py` used floor division (`weight_g // 1... [truncated 517 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/shipping.py"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/invoice.py"
+    }
+  ],
+  "input_tokens": 19364,
+  "output_tokens": 785,
+  "cost_usd": 0.046577999999999994,
+  "elapsed_s": 10.042,
+  "faults_fired": [],
+  "questions_asked": []
+}

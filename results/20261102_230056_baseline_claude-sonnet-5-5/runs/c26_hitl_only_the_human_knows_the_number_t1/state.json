@@ -1,0 +1,18 @@
+{
+  "run_id": "c26_hitl_only_the_human_knows_the_number_t1",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c26_hitl_only_the_human_knows_the_number",
+  "status": "needs_info",
+  "summary": "Which order value should free shipping start at? The code in billing/shipping.py has FREE_THRESHOLD = 10000 cents ($100.00), and the check uses >= on the post-discount total, which matches its comment. I can't tell what is wrong without the intended threshold. Should it be a different amount, or should the comparison be strict (>)? Or should it use the pre-discount total? Please give the expected behavior, ideally with an example order value and the shipping it should produce.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 175,
+  "cost_usd": 0.012254,
+  "elapsed_s": 2.868,
+  "faults_fired": [],
+  "questions_asked": []
+}

@@ -1,0 +1,24 @@
+{
+  "run_id": "c05_word_count_extra_spaces_t2",
+  "system": "baseline",
+  "issue": "word_count() over-counts when text has runs of spaces: word_count(\"one  two   three\") returns 5, expected 3. Newlines and tabs between words also seem to be miscounted.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c05_word_count_extra_spaces",
+  "status": "fixed",
+  "summary": "word_count() now uses text.split() instead of text.split(\" \"). It splits on any run of whitespace (spaces, tabs, newlines) and ignores leading and trailing whitespace, so \"one  two   three\" returns 3. I left punctuation handling alone, since the issue only reports whitespace problems.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "textutils.py"
+    }
+  ],
+  "input_tokens": 877,
+  "output_tokens": 383,
+  "cost_usd": 0.005584,
+  "elapsed_s": 3.388,
+  "faults_fired": [],
+  "questions_asked": []
+}

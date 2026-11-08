@@ -1,0 +1,26 @@
+{
+  "run_id": "c02_paginate_skips_first_page_t1",
+  "system": "baseline",
+  "issue": "paginate() skips the first page of results: paginate(list(range(10)), 1, 3) returns [3, 4, 5] but should return [0, 1, 2].",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c02_paginate_skips_first_page",
+  "status": "fixed",
+  "summary": "paginate() treated pages as 0-indexed when computing the start offset. It now uses (page - 1) * per_page so page 1 starts at index 0.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "inventory.py",
+      "old": "    start = page * per_page",
+      "new": "    start = (page - 1) * per_page"
+    }
+  ],
+  "input_tokens": 938,
+  "output_tokens": 112,
+  "cost_usd": 0.002996,
+  "elapsed_s": 2.306,
+  "faults_fired": [],
+  "questions_asked": []
+}

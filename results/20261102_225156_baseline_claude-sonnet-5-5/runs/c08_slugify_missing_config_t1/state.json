@@ -1,0 +1,18 @@
+{
+  "run_id": "c08_slugify_missing_config_t1",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "The issue refers to config/stopwords.json, but that file isn't in the repository (only textutils.py and the tests were provided), so I don't know which stop words to drop or the file's format. Could you add config/stopwords.json, or tell me the list and its JSON structure (e.g. a plain list of lowercase words)? Also, should stop words be removed from the middle of a slug only, or from the start and end too? And what should slugify return if every word is a stop word?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 169,
+  "cost_usd": 0.003358,
+  "elapsed_s": 2.904,
+  "faults_fired": [],
+  "questions_asked": []
+}

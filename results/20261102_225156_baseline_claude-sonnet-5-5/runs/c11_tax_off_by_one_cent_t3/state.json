@@ -1,0 +1,26 @@
+{
+  "run_id": "c11_tax_off_by_one_cent_t3",
+  "system": "baseline",
+  "issue": "Tax is wrong by one cent on discounted invoices. Cart: A $10.00 (non-taxable), B $15.00 (non-taxable), C $25.00 (taxable), $0.21 fixed coupon, region CA, zone local. Tax should be $1.80 but we get $1.81.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c11_tax_off_by_one_cent",
+  "status": "fixed",
+  "summary": "allocate() sorted lines by ascending fractional remainder, so the leftover cent went to the line with the smallest remainder. It now sorts by descending remainder, with ties going to the earlier line, as the docstring says. In the example, the taxable line C now gets the extra cent: its discounted amount is 2489, so tax is 180 instead of 181.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/discounts.py",
+      "old": "key=lambda i: (raw[i] % total, i))",
+      "new": "key=lambda i: (-(raw[i] % total), i))"
+    }
+  ],
+  "input_tokens": 5456,
+  "output_tokens": 454,
+  "cost_usd": 0.015452,
+  "elapsed_s": 4.069,
+  "faults_fired": [],
+  "questions_asked": []
+}

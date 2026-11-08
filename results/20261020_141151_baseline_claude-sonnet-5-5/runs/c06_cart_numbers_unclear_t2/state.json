@@ -1,0 +1,17 @@
+{
+  "run_id": "c06_cart_numbers_unclear_t2",
+  "system": "baseline",
+  "issue": "The cart numbers look wrong sometimes. Can you take a look and fix it?",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c06_cart_numbers_unclear",
+  "status": "needs_info",
+  "summary": "I read cart.py and could not find a bug. line_total, apply_discount and cart_total all use Decimal with ROUND_HALF_UP to cents. The discount factor (100 - percent) / 100 is exact, and the percent range is validated. Which call gives a wrong number? Please give the inputs (prices, quantities, discount percent), the result you got, and the result you expected. If you expect something the code doesn't do, such as fractional percents, tax, or rounding each line after the discount, please say so.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 943,
+  "output_tokens": 324,
+  "cost_usd": 0.005126,
+  "elapsed_s": 3.389,
+  "faults_fired": []
+}

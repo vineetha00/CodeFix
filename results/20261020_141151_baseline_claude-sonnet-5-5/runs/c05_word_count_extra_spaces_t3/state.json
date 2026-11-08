@@ -1,0 +1,23 @@
+{
+  "run_id": "c05_word_count_extra_spaces_t3",
+  "system": "baseline",
+  "issue": "word_count() over-counts when text has runs of spaces: word_count(\"one  two   three\") returns 5, expected 3. Newlines and tabs between words also seem to be miscounted.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c05_word_count_extra_spaces",
+  "status": "fixed",
+  "summary": "word_count() split on a single space character, so every extra space produced an empty \"word\", and tabs and newlines were not treated as separators. It now uses text.split(), which splits on any run of whitespace. As a side effect, an empty or all-whitespace string now returns 0 instead of 1.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "textutils.py"
+    }
+  ],
+  "input_tokens": 877,
+  "output_tokens": 447,
+  "cost_usd": 0.006224,
+  "elapsed_s": 4.312,
+  "faults_fired": []
+}

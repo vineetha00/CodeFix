@@ -1,0 +1,18 @@
+{
+  "run_id": "c08_slugify_missing_config_t2",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "The issue points to config/stopwords.json, but that file is not in the repository (only textutils.py and the tests were provided), so I cannot see the stop word list or its format. Could you provide config/stopwords.json, or confirm where it lives and whether it is a plain JSON list of words? Please also confirm that the stop words should be removed only when they are whole words (e.g. 'the' dropped from 'the-cat' but not from 'theater'), and what slugify should return if every word is a stop word.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 181,
+  "cost_usd": 0.003478,
+  "elapsed_s": 2.399,
+  "faults_fired": [],
+  "questions_asked": []
+}

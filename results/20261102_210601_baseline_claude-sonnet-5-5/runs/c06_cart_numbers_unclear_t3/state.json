@@ -1,0 +1,18 @@
+{
+  "run_id": "c06_cart_numbers_unclear_t3",
+  "system": "baseline",
+  "issue": "The cart numbers look wrong sometimes. Can you take a look and fix it?",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c06_cart_numbers_unclear",
+  "status": "needs_info",
+  "summary": "The issue doesn't say which numbers are wrong, and I can't find a bug in cart.py. line_total, apply_discount and cart_total all use Decimal with ROUND_HALF_UP to cents, and the percent range check is correct. Could you give a concrete failing example, such as the items, the discount percent, the expected total and the actual total? It would also help to know whether the problem is in the code or in how another module calls it, since no other module is in the repository.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 943,
+  "output_tokens": 299,
+  "cost_usd": 0.004876,
+  "elapsed_s": 3.386,
+  "faults_fired": [],
+  "questions_asked": []
+}

@@ -1,0 +1,18 @@
+{
+  "run_id": "c06_cart_numbers_unclear_t1",
+  "system": "baseline",
+  "issue": "The cart numbers look wrong sometimes. Can you take a look and fix it?",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c06_cart_numbers_unclear",
+  "status": "needs_info",
+  "summary": "I read cart.py and could not find a bug. line_total and apply_discount both round half up to cents, and apply_discount validates the 0-100 range. cart_total sums the rounded line totals and then applies the discount. Which function gives wrong numbers, and for what input? Please give the inputs (prices, quantities, discount percent), the result you get, and the result you expected. Also say whether you expect the discount to apply to each line or to the subtotal, and whether rounding should happen per line or only at the end.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 943,
+  "output_tokens": 299,
+  "cost_usd": 0.004876,
+  "elapsed_s": 3.333,
+  "faults_fired": [],
+  "questions_asked": []
+}

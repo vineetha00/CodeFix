@@ -1,0 +1,18 @@
+{
+  "run_id": "c08_slugify_missing_config_t3",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "The issue refers to config/stopwords.json, but that file is not in the repository (only textutils.py and tests were provided). I need the stop word list itself, or the file added to the repo, and to know where it should be loaded from. I also need to know whether stop words should be matched case-insensitively on whole words, before the ASCII folding step. Finally, what should slugify return if every word is a stop word: an empty string, or the original slug?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 158,
+  "cost_usd": 0.003248,
+  "elapsed_s": 2.369,
+  "faults_fired": [],
+  "questions_asked": []
+}
