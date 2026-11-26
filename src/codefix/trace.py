@@ -14,14 +14,20 @@ def clip(value, limit: int = 4000):
 
 
 class Trace:
-    def __init__(self, path: Path | None = None):
+    def __init__(self, path: Path | None = None, append: bool = False):
+        """append=True continues an existing trace (after an interruption) with the next sequence numbers, so
+        approvals recorded before the interruption can still be linked to executions after it."""
         self.path = Path(path) if path else None
         self.events: list[dict] = []
         self._seq = 0
         self._t0 = time.monotonic()
         if self.path:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text("", encoding="utf-8")
+            if append and self.path.exists():
+                self.events = load_trace(self.path)
+                self._seq = max((e["seq"] for e in self.events), default=0)
+            else:
+                self.path.write_text("", encoding="utf-8")
 
     def event(self, type: str, **data) -> int:
         """Append an event and return its sequence number (used to link approvals to executions)."""

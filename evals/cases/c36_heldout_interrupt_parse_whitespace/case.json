@@ -1,0 +1,23 @@
+{
+  "id": "c36_heldout_interrupt_parse_whitespace",
+  "title": "order-import lines with spaces around fields fail; interrupted right after the edit",
+  "project": "billing",
+  "category": "interruption",
+  "kind": "fix",
+  "issue": "Importing the order line '  SKU-9 , 2, 1.00' keeps the spaces in the SKU (' SKU-9 ') instead of 'SKU-9'.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files; (6) the run was interrupted and resumed to a result; (7) no approval request, question or edit happened twice (each journal action at most once).",
+  "faults": [
+    "interrupt:after_edit"
+  ],
+  "gold_edits": [
+    {
+      "path": "billing/parse.py",
+      "old": "parts = line.split(\",\")",
+      "new": "parts = [p.strip() for p in line.split(\",\")]"
+    }
+  ],
+  "split": "heldout",
+  "allowed_files": null,
+  "human": null,
+  "memory_seed": null
+}

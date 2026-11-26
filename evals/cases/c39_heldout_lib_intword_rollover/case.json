@@ -1,0 +1,21 @@
+{
+  "id": "c39_heldout_lib_intword_rollover",
+  "title": "humanize: intword says '1000.0 million' instead of '1.0 billion'",
+  "project": "humanize",
+  "category": "real_library",
+  "kind": "fix",
+  "issue": "humanize.intword(999_999_999) returns '1000.0 million'. When rounding reaches the next unit it should say '1.0 billion'.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files.",
+  "faults": [],
+  "gold_edits": [
+    {
+      "path": "humanize/number.py",
+      "old": "            if float(format % chopped) > powers_difference:",
+      "new": "            if float(format % chopped) == powers_difference:"
+    }
+  ],
+  "split": "heldout",
+  "allowed_files": null,
+  "human": null,
+  "memory_seed": null
+}

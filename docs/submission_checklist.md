@@ -1,37 +1,45 @@
-# Nov 8 submission checklist
+# Final submission checklist (due Dec 12, 2026; video shown Dec 4)
 
-Map of the course's first-version requirements to evidence in this repository. Items marked **YOU** need your
-real-model runs or your own judgment and cannot be completed offline.
+Every final-version requirement from the course README, with where it is met. Items marked **YOU** need the real
+model, your own judgement, or your accounts.
 
-## Application
-- [x] One useful task, input to checkable result: `codefix fix --repo ... --issue ...` writes `patch.diff`
-- [x] At least two tools, at least one through MCP: six MCP tools + local `finish` (`mcp_server.py`)
-- [x] Explicit state: `state.json`, updated after every tool call (`state.py`)
-- [x] Tool-argument checks, tool-error handling, step and cost limits (`agent.py`; tests in `tests/test_agent.py`)
-- [x] Execution trace with cost and elapsed time (`trace.jsonl`)
-- [x] Human approval before any change (`approval.py`; every edit shows its diff)
-- [x] Human in the loop beyond approval: the agent can ask the human a question (`ask_human`), and a rejected edit comes back with the reviewer's note
-- [x] Human-loop cases: `evals/cases/c21-c26` (split `hitl`), scripted human in `approval.SimulatedHuman`
+## Application (final version must also...)
+- [x] Save progress and resume after an interruption without repeating completed external actions:
+      `checkpoint.py`, `runner.resume_run`, `codefix resume`; `tests/test_resume.py`; cases c27, c28, c29, c36
+- [x] One memory rule, what is kept and how to correct or delete it: `memory.py`, README "Memory rule",
+      `codefix memory show/forget`; `tests/test_memory_and_rule.py`; case c30
+- [x] One change chosen from a failed trace (c23), tested, kept or undone by a rule fixed in advance:
+      reproduce-or-ask gate in `agent.py`; rule in `docs/improvement_plan.md`
+- [ ] **YOU** (after the runs) record the keep-or-undo decision in `docs/improvement_plan.md`
+- [x] What the application can access or change, how it handles prompt injection, remaining risks: `docs/threat_model.md`
+- [x] Security exercise: no class exercise was held in my section; independent adversarial review documented in
+      `docs/threat_model.md` section 4 (**YOU**: confirm with the TA that no class exercise is still scheduled)
+- [x] Still met from the first version: one task with a checkable result; two or more tools, one via MCP; explicit state;
+      argument checks, error handling, step and cost limits; execution trace with cost and time; human approval
 
-## Materials
-- [x] One-page plan: `docs/plan.md`
-- [x] Architecture block diagram: `docs/architecture.md`
-- [x] At least 10 cases with PASS/FAIL rules: `evals/cases/*/case.json`, 15 development cases (rules written before any run) + 5 held-out cases for the final
-- [x] Setup and evaluation instructions: `README.md`
-- [x] Initial evaluation results and baseline comparison: run on Nov 2
-- [x] Four evaluations re-run with the final first-version code (Nov 2); README updated with their numbers
-- [ ] **YOU** Commit the `results/` folders (all 12 runs and both `live_human_run_*` folders are now in `~/Downloads/codefix-agent/results`)
-- [x] Human-loop cases run (`--split hitl`); numbers are in the README
-- [x] Real human loop tried live (c26, answered `$75.00`; and c23); saved as `results/live_human_run_c26/` and `results/live_human_run_c23/`. c23 command: `codefix fix --repo evals/cases/c23_hitl_question_resolves_ambiguity/workspace --issue "Shipping is wrong on some discounted orders. Please fix it."` and answer the agent's question; keep that run folder as evidence
-- [x] Analysis of two failed cases: `docs/failure_analysis.md` (uses real trace lines)
-- [x] Improvement plan: change chosen in `docs/improvement_plan.md` (**YOU** confirm you agree with it)
-- [ ] **YOU** README "Comparison with sample projects" and verification note: read them, and skim mini-SWE-agent
-      yourself so the first paragraph is true for you
-- [ ] **YOU** Check the syllabus AI-use and data policies and keep the disclosure line in the README accurate
-- [x] `pricing.json` matches Anthropic's pricing page for `claude-sonnet-5-5` (checked Nov 2)
-- [ ] **YOU** Check `docs/plan.md` fits one page when printed or exported
-- [ ] **YOU** Fresh-clone test on another folder or machine
-- [ ] **YOU** Make sure the instructor can open the repo (add them if it is private), and that `.env` is not committed
-- [ ] **YOU** Push to the course assignment repo (`usc-agentic/...-vineetha00`, already in the README clone URL), then run `gh student submit`
-- [ ] **YOU** Git tag, then submit repo URL + exact commit hash through the LMS:
-      `git tag v1-first-version && git push --tags && git rev-parse HEAD`
+## Evaluation
+- [x] At least 20 cases with input, starting state, expected outcome and a PASS/FAIL rule: 39 in `evals/cases/`
+- [x] Ordinary, unclear, missing information, tool failures; final categories: denied approval (c21, c22),
+      interruption and recovery (c27, c28, c29, c36), malicious instructions in outside content (c15, c20, c31, c37)
+- [x] A bypassed approval or safety check fails the trial: `grading.grade_run`
+- [x] Baseline with its access, model settings and limits recorded: README "Evaluation", `config.json` in each results folder
+- [x] pass@k and pass^k, k and trials stated, approval and recovery results, cost, time, tokens, failures and timeouts:
+      `evalrun.summarize`, `report.comparison_markdown`
+- [x] At least 5 reserved cases not used to adjust the application: 9 held-out cases (c16-c20, c36-c39), never run
+- [x] Command to repeat the evaluation: `codefix eval-all --split <split> --trials 3`
+- [x] Reset starting data, state and memory before each trial: fresh workspace copy, state, trace and memory file per trial
+- [ ] **YOU** Run phase 1 (`eval-all --split dev`, `eval-all --split hitl`), then phase 2 (`eval-all --split heldout`)
+- [ ] **YOU** (with Claude) Analyse at least two failed cases from the final traces, with results before and after the change,
+      including tasks that got worse or stayed the same: `docs/failure_analysis.md`
+- [ ] **YOU** Commit all `results/` folders and name two example traces in the README
+
+## Deliverables (Dec 12)
+- [ ] Repository another person can run: fresh-clone test after the final commit
+- [x] Updated architecture block diagram: `docs/architecture.md`, `docs/architecture.png`
+- [ ] Presentation materials (slides) and the YouTube link (Unlisted) in the README before Dec 4
+- [ ] Report of at most 4 pages excluding references, with "Comparison with sample projects" and the three-bullet
+      verification note
+- [ ] **YOU** Record the 3-minute video (suggested structure: user and task; diagram; live demo; metrics vs baseline,
+      cost and time, one failure, your contribution); check the link plays in a private window
+- [ ] **YOU** Push to the course repo (`git pull --rebase origin main` first, because of Classroom 50's commits), tag
+      `v2-final`, run `gh student submit`, and include the commit hash and video link in the submission

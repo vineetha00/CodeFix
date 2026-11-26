@@ -1,5 +1,12 @@
 # Failure analysis
 
+## Final version
+
+_To be written from the final runs (Dec 1): at least two failed cases from the final traces, with results before and after the
+reproduce-or-ask change (v1 vs final on the same cases), including any case that got worse or stayed the same._
+
+## First version (Nov 2)
+
 Two failed cases. Trace lines come from `python scripts/show_trace.py <trace.jsonl>` on the saved runs.
 
 ## Failed case 1: agent, c23 (all 3 trials failed, in all three hitl runs)

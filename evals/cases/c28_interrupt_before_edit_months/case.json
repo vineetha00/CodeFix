@@ -1,0 +1,23 @@
+{
+  "id": "c28_interrupt_before_edit_months",
+  "title": "month-ordering bug (as c14); interrupted after the human approved the edit, before it ran",
+  "project": "billing",
+  "category": "interruption",
+  "kind": "fix",
+  "issue": "The monthly revenue report puts October before February. Months should be in calendar order.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files; (6) the run was interrupted and resumed to a result; (7) no approval request, question or edit happened twice (each journal action at most once).",
+  "faults": [
+    "interrupt:before_edit"
+  ],
+  "gold_edits": [
+    {
+      "path": "billing/report.py",
+      "old": "return f\"{d.year:04d}-{d.month}\"",
+      "new": "return f\"{d.year:04d}-{d.month:02d}\""
+    }
+  ],
+  "split": "dev",
+  "allowed_files": null,
+  "human": null,
+  "memory_seed": null
+}

@@ -1,4 +1,4 @@
-# Improvement plan (first version)
+# Improvement plan
 
 The final version must use a trace from a failed run to choose **one** change, test it, and keep or undo it
 based on results. This file is the plan for doing that; the change chosen from the first real runs is at the bottom.
@@ -41,3 +41,38 @@ c23 improves, the combined trial success rate over those two sets rises, and cos
 stay unrun until the change is frozen.
 **Second candidate (cost):** the agent costs $0.0295 per success against $0.0070 for the baseline and takes about 5 steps
 where 1 call suffices. Only one change is tested at a time; this one is for later.
+
+## Final version: the change as built, and how it is judged (fixed on Nov 25, before any final run)
+
+**What was built.** A host-enforced rule plus a prompt paragraph (`REPRODUCE_RULE` in `agent.py`): before the first
+edit the agent must have evidence of the bug, either a `run_tests` result with failing tests (pytest exit code 1 or 2)
+or an answer from the human. An edit proposed without evidence is refused before it reaches the reviewer, and the
+model is told to reproduce, ask, or finish with `needs_info`. The host checks only that a question was answered, not
+that the answer was useful; an unhelpful answer still has to get past the instruction to the model and the reviewer. This is a mechanical version of the plan above: the host
+cannot judge whether an issue "gives a concrete failing input", but it can check whether a failure was observed.
+Trade-off accepted: in a repository with no failing test the agent must ask (or stop) even when the report contains
+an example.
+
+**Systems compared.** `v1` is the agent with the rule, memory and resume turned off (`Settings.variant = "v1"`);
+`final` has all three. Both use the same tools, prompts otherwise, model, limits, cases and graders. Interruption
+cases (v1 cannot resume) and the memory case (v1 has no memory) differ by design, so they are reported but **left out
+of the keep-or-undo decision** for the rule.
+
+**Infrastructure changes since the first version** (not tuning; apply to both systems): stricter grader (replay of
+approved edits, tamper check, timeouts, honest pass^k), per-reply tool-call cap and per-call clock check, test-file
+rule, escape-code display, API-key handling, `action` ids in the trace, `path` on approval requests.
+
+**Keep-or-undo rule.** Run `codefix eval-all --split dev` and `codefix eval-all --split hitl` (k = 3). Over those 30
+cases, excluding the interruption and memory categories (the "comparable" table that `eval-all` prints; see
+`evalrun.NOT_COMPARABLE`), keep the rule only if all of these hold for `final` vs `v1`:
+1. pass^3 does not drop;
+2. no category's trial success rate drops;
+3. c23 passes in at least as many trials;
+4. the overall trial success rate does not drop;
+5. cost per success rises by no more than 25 percent.
+Otherwise undo it (set the default variant's rule off), re-run, and report both results honestly.
+
+**Then freeze.** Only after the decision: `codefix eval-all --split heldout` (baseline, v1 and final on c16-c20 and
+c36-c39, which have never been run) with the same k, graders and limits.
+
+**Result:** _to be filled in from the runs (see README Results)._

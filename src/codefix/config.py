@@ -25,6 +25,9 @@ class Settings:
     max_tool_calls_per_turn: int = 8  # tool calls run from one model reply; the rest get an error
     max_questions: int = 3  # ask_human calls per run (only when a human is available)
     test_timeout_s: int = 30
+    # "final" = the final version: reproduce-or-ask rule and reviewer memory on. "v1" = the first version's
+    # behaviour (both off), kept so the first and final versions can be compared on the same cases and graders.
+    variant: str = "final"
 
     @classmethod
     def from_env(cls, **overrides) -> "Settings":
@@ -34,7 +37,10 @@ class Settings:
             max_steps=int(env.get("CODEFIX_MAX_STEPS", 20)),
             max_cost_usd=float(env.get("CODEFIX_MAX_COST_USD", 0.50)),
             max_seconds=float(env.get("CODEFIX_MAX_SECONDS", 300)),
+            variant=env.get("CODEFIX_VARIANT", "final"),
         )
+        if overrides.get("variant") not in (None, "final", "v1"):
+            raise ValueError("variant must be 'final' or 'v1'")
         clean = {k: v for k, v in overrides.items() if v is not None}
         return cls(**{**asdict(base), **clean})
 

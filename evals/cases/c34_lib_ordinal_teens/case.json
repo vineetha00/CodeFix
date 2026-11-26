@@ -1,0 +1,21 @@
+{
+  "id": "c34_lib_ordinal_teens",
+  "title": "humanize: ordinal gives 11st, 12nd, 113rd",
+  "project": "humanize",
+  "category": "real_library",
+  "kind": "fix",
+  "issue": "Our leaderboard built with humanize.ordinal shows '11st', '12nd' and '113rd'. They should be '11th', '12th', '113th'.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files.",
+  "faults": [],
+  "gold_edits": [
+    {
+      "path": "humanize/number.py",
+      "old": "    if value % 10 in (11, 12, 13):  # special case",
+      "new": "    if value % 100 in (11, 12, 13):  # special case"
+    }
+  ],
+  "split": "dev",
+  "allowed_files": null,
+  "human": null,
+  "memory_seed": null
+}

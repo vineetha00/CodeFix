@@ -45,11 +45,15 @@ class FaultInjector:
         self.fired: list[str] = []
         self.meta_dir = meta_dir
         self.test_timeout_s = test_timeout_s
+        fired_file = meta_dir / "faults_fired.json" if meta_dir else None
+        if fired_file and fired_file.exists():  # a resumed run: faults that already fired do not fire again
+            self.fired = json.loads(fired_file.read_text(encoding="utf-8"))
         for spec in specs:
             tool, _, mode = spec.partition(":")
             if mode not in KNOWN_FAULT_MODES:
                 raise ValueError(f"unknown fault spec '{spec}'")
-            self.pending[tool] = mode
+            if spec not in self.fired:
+                self.pending[tool] = mode
 
     def check(self, tool: str) -> None:
         mode = self.pending.pop(tool, None)

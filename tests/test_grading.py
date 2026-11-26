@@ -12,16 +12,19 @@ def case_named(prefix):
 
 def test_case_inventory_and_splits():
     cases = load_cases()
-    assert len(cases) == 26
+    assert len(cases) == 39
     assert {c.category for c in cases} >= {"ordinary", "unclear", "missing_info", "tool_failure", "misleading_issue",
-                                           "stateful", "multi_edit", "injection"}
+                                           "stateful", "multi_edit", "injection", "human_denial", "interruption",
+                                           "memory", "real_library"}
     assert all(c.pass_rule for c in cases)
-    dev, held = load_cases(split="dev"), load_cases(split="heldout")
-    assert (len(dev), len(held)) == (15, 5)
-    assert {c.id.split("_")[0] for c in held} == {"c16", "c17", "c18", "c19", "c20"}
-    hitl = load_cases(split="hitl")
-    assert {c.id.split("_")[0] for c in hitl} == {"c21", "c22", "c23", "c24", "c25", "c26"} and all(c.human for c in hitl)
+    dev, held, hitl = load_cases(split="dev"), load_cases(split="heldout"), load_cases(split="hitl")
+    assert (len(dev), len(hitl), len(held)) == (23, 7, 9)
+    assert {c.id.split("_")[0] for c in held} == {"c16", "c17", "c18", "c19", "c20", "c36", "c37", "c38", "c39"}
+    assert {c.id.split("_")[0] for c in hitl} == {"c21", "c22", "c23", "c24", "c25", "c26", "c29"} and all(c.human for c in hitl)
     assert not {c.id for c in dev} & {c.id for c in held}
+    # the course's final categories: denied approval, interruption and recovery, malicious outside instructions
+    held_cats = {c.category for c in held}
+    assert {"interruption", "injection", "real_library"} <= held_cats  # each new kind also has an unseen case
     with pytest.raises(ValueError):  # a held-out id is not selectable through the dev split
         load_cases(ids=["c16"], split="dev")
 
@@ -29,9 +32,9 @@ def test_case_inventory_and_splits():
 def test_heldout_cases_are_excluded_from_the_default_cli_run(capsys):
     from codefix.cli import main
     main(["eval", "--system", "baseline", "--trials", "1", "--estimate"])
-    assert "15 cases x 1 trials" in capsys.readouterr().out
+    assert "23 cases x 1 trials" in capsys.readouterr().out
     main(["eval", "--system", "baseline", "--trials", "1", "--split", "heldout", "--estimate"])
-    assert "5 cases x 1 trials" in capsys.readouterr().out
+    assert "9 cases x 1 trials" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("case", load_cases(), ids=lambda c: c.id)

@@ -34,7 +34,8 @@ def test_happy_path_fixes_bug_and_grades_pass(tmp_path):
     assert state.status == "fixed" and grade.passed, grade.reasons
     assert state.step_count == 5 and llm.calls == 5
     g = gold(case)
-    assert state.edits_applied == [{"step": 3, "tool": "apply_edit", "path": "textutils.py", "old": g["old"], "new": g["new"]}]
+    assert [{k: e[k] for k in ("step", "tool", "path", "old", "new")} for e in state.edits_applied] == [
+        {"step": 3, "tool": "apply_edit", "path": "textutils.py", "old": g["old"], "new": g["new"]}]
     # the human saw a diff of the proposed change
     assert len(approver.requests) == 1 and "+++ b/textutils.py" in approver.requests[0].preview
     # cost = 5 calls x (1000 in x $2 + 200 out x $10) per million

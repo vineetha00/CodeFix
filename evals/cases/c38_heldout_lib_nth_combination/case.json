@@ -1,0 +1,21 @@
+{
+  "id": "c38_heldout_lib_nth_combination",
+  "title": "more-itertools: nth_combination accepts an index one past the end",
+  "project": "more_itertools",
+  "category": "real_library",
+  "kind": "fix",
+  "issue": "more_itertools.nth_combination(range(5), 3, 10) should raise IndexError (there are only 10 combinations, indexes 0-9), but it returns a tuple instead.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files.",
+  "faults": [],
+  "gold_edits": [
+    {
+      "path": "more_itertools/recipes.py",
+      "old": "    if (index < 0) or (index > c):\n        raise IndexError\n\n    result = []\n    while r:",
+      "new": "    if (index < 0) or (index >= c):\n        raise IndexError\n\n    result = []\n    while r:"
+    }
+  ],
+  "split": "heldout",
+  "allowed_files": null,
+  "human": null,
+  "memory_seed": null
+}

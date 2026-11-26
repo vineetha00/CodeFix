@@ -28,13 +28,17 @@ def run_scripted(
     approver=None,
     system: str = "agent",
     settings: Settings | None = None,
+    memory_path: Path | None = None,
 ) -> tuple[RunState, Path, ScriptedLLM, Grade]:
+    """Scripted runs default to the first version's behaviour (variant "v1"): these tests check control logic
+    with hand-written scripts that do not always reproduce the bug first. Final-version tests pass
+    Settings(variant="final") explicitly."""
     llm = ScriptedLLM(script)
     run_dir = tmp_path / f"{case.id}_{system}"
     state = asyncio.run(
         execute(
-            system, case.issue, case.workspace_dir, run_dir, settings or Settings(),
-            approver or AutoApprover(), llm, faults=case.faults, case_id=case.id,
+            system, case.issue, case.workspace_dir, run_dir, settings or Settings(variant="v1"),
+            approver or AutoApprover(), llm, faults=case.faults, case_id=case.id, memory_path=memory_path,
         )
     )
     return state, run_dir, llm, grade_run(case, run_dir)

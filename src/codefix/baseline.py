@@ -96,7 +96,7 @@ async def run_baseline(
                 trace.event("tool_result", step=1, tool="apply_edit", ok=False, output=str(e))
                 continue
             trace.event("tool_call", step=1, tool="apply_edit", args=clip(json.dumps(edit), 2000), mutating=True, source="baseline")
-            trace.event("approval_request", step=1, tool="apply_edit", preview=clip(diff))
+            trace.event("approval_request", step=1, tool="apply_edit", preview=clip(diff), path=edit.get("path"))
             decision = approver.decide(ApprovalRequest(step=1, tool="apply_edit", arguments=edit, preview=diff))
             seq = trace.event(
                 "approval_decision", step=1, tool="apply_edit", approved=decision.approved,

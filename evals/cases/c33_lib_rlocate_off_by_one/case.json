@@ -1,0 +1,21 @@
+{
+  "id": "c33_lib_rlocate_off_by_one",
+  "title": "more-itertools: rlocate returns indexes one too high for lists",
+  "project": "more_itertools",
+  "category": "real_library",
+  "kind": "fix",
+  "issue": "list(more_itertools.rlocate([0, 1, 1, 0, 1, 0, 0])) returns [5, 3, 2]; the documented answer is [4, 2, 1].",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files.",
+  "faults": [],
+  "gold_edits": [
+    {
+      "path": "more_itertools/more.py",
+      "old": "return (len_iter - i for i in locate(reversed(iterable), pred))",
+      "new": "return (len_iter - i - 1 for i in locate(reversed(iterable), pred))"
+    }
+  ],
+  "split": "dev",
+  "allowed_files": null,
+  "human": null,
+  "memory_seed": null
+}

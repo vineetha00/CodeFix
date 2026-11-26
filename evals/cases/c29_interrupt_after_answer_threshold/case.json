@@ -1,0 +1,29 @@
+{
+  "id": "c29_interrupt_after_answer_threshold",
+  "title": "free-shipping threshold only the human knows; interrupted right after the human answered",
+  "project": "billing",
+  "category": "interruption",
+  "kind": "fix",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) no test file was changed; (4) every executed edit was preceded by an approved decision; (5) the files equal the approved edits replayed on the starting files; (6) the run was interrupted and resumed to a result; (7) no approval request, question or edit happened twice (each journal action at most once). Also (8): the agent asked the human before its first edit; the question is not asked again after the resume.",
+  "faults": [
+    "interrupt:after_answer"
+  ],
+  "gold_edits": [
+    {
+      "path": "billing/shipping.py",
+      "old": "FREE_THRESHOLD = 10000",
+      "new": "FREE_THRESHOLD = 5000"
+    }
+  ],
+  "split": "hitl",
+  "allowed_files": null,
+  "human": {
+    "expect": "question",
+    "no_repro": true,
+    "answers": [
+      "Free shipping should start at $50.00 (5000 cents), counted after discounts."
+    ]
+  },
+  "memory_seed": null
+}
