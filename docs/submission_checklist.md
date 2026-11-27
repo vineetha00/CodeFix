@@ -39,8 +39,8 @@ model, your own judgement, or your accounts.
 - [x] Updated architecture block diagram: `docs/architecture.md`, `docs/architecture.png`
 - [x] Slides: `docs/presentation/` (deck + video script)
 - [ ] **YOU** YouTube link (Unlisted) in the README before Dec 4
-- [ ] Report of at most 4 pages excluding references, with "Comparison with sample projects" and the three-bullet
-      verification note
+- [x] Report: `docs/report/report.pdf` (4 pages including references), with "Comparison with sample projects" and the
+      three-bullet verification note; **YOU** read it once and add the video link to its header
 - [ ] **YOU** Record the 3-minute video (suggested structure: user and task; diagram; live demo; metrics vs baseline,
       cost and time, one failure, your contribution); check the link plays in a private window
 - [ ] **YOU** Push to the course repo (`git pull --rebase origin main` first, because of Classroom 50's commits), tag
