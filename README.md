@@ -129,7 +129,9 @@ codefix validate-cases --sandbox docker    # every case gives the same grader ve
 
 `codefix sandbox check` passed all 7 checks on macOS with Docker Desktop and the `python:3.13-slim` image on Nov 27
 (network blocked, folder read-only, no secrets in the environment, uid 501 not root, only the folder mounted, process
-limit hit at 127, memory stopped above 512 MB).
+limit hit at 127, memory stopped above 512 MB). A confirmation run of the final version on all 39 cases inside the
+sandbox (k = 1, `results/20261127_120224_comparison_all.md`) passed 38/39, the same as without it: the only failure is
+c23, as in every final run. Mean time 7.8 s per run (7.9 s without the sandbox), $1.34 in total.
 
 The default stays `none` so the offline tests and `validate-cases` run on machines without Docker; the Docker tests
 in `tests/test_sandbox.py` are skipped there.
@@ -331,8 +333,9 @@ is checked, recovery and evaluation.
 - **How tested:** 195 offline tests (7 of them need Docker) and `codefix validate-cases`, with and without the Docker sandbox (all 39 cases with a gold fix and a do-nothing outcome);
   real-model evaluation of baseline, v1, final and final_rule on all 39 cases with k = 3 (final: 114/117 trials,
   pass^3 0.97, $0.036 per success; baseline 98/117; v1 101/117; no approval violations in any system).
-- **Known limitations:** the Docker test sandbox is opt-in (default `none`), and the Nov 26 evaluation ran before it
-  existed; evaluation uses auto-approval and a scripted human, so a real reviewer's judgement is not measured.
+- **Known limitations:** the Docker test sandbox is opt-in (default `none`); the k = 3 evaluation ran without it, and a
+  k = 1 confirmation run inside it gave the same result (38/39, only c23 fails). Evaluation uses auto-approval and a
+  scripted human, so a real reviewer's judgement is not measured.
 
 *AI-assistance disclosure: this project was developed with extensive assistance from Claude (Anthropic), used through
 Claude Code for the design, code, tests and documentation. The `by=simulated-human` decisions are scripted, not a real person.*

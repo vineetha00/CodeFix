@@ -1,0 +1,66 @@
+{
+  "run_id": "c38_heldout_lib_nth_combination_t1",
+  "system": "agent",
+  "issue": "more_itertools.nth_combination(range(5), 3, 10) should raise IndexError (there are only 10 combinations, indexes 0-9), but it returns a tuple instead.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c38_heldout_lib_nth_combination",
+  "status": "fixed",
+  "summary": "In `nth_combination` in `more_itertools/recipes.py`, the bounds check used `index > c`. It now uses `index >= c`. `nth_combination(range(5), 3, 10)` should now raise `IndexError`, because `c` is 10 there. I didn't run that exact call. The existing test suite passes (671 passed, 1 skipped). I didn't add a regression test for the `index == c` case.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def nth_combination\"}",
+      "ok": true,
+      "result": "more_itertools/more.py:4134: def nth_combination_with_replacement(iterable, r, index):\nmore_itertools/recipes.py:696: def nth_combination(iterable, r, index):"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"start_line\": 690, \"end_line\": 740}",
+      "ok": true,
+      "result": " 690 |     pool = tuple(iterable)\n 691 |     n = len(pool)\n 692 |     indices = sorted(randrange(n) for i in range(r))\n 693 |     return tuple(pool[i] for i in indices)\n 694 | \n 695 | \n 696 | def nth_combination(iterable, r, index):\n 697 |     \"\"\"Equivalent to ``list(combinations(iterable, r))[index... [truncated 1391 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"old\": \"(index > c):\\n        raise IndexError\\n\\n    result = []\\n    while r:\\n        c, n, r = c * r\", \"new\": \"(index >= c):\\n        raise IndexError\\n\\n    result = []\\n    while r:\\n        c, n, r = c * r\"}",
+      "ok": true,
+      "result": "Edit applied to more_itertools/recipes.py (1 replacement).",
+      "action": "3:toolu_01TbAmFdT4nBUiiPEphYvB2f"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 1323 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In `nth_combination` in `more_itertools/recipes.py`, the bounds check used `index > c`. It now uses `index >= c`. `nth_combination(range(5), 3, 10)` should now raise `IndexError`, because `c` is 10 there. I didn't run that exact call. The existing test suite passes (6... [truncated 82 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "more_itertools/recipes.py",
+      "old": "(index > c):\n        raise IndexError\n\n    result = []\n    while r:\n        c, n, r = c * r",
+      "new": "(index >= c):\n        raise IndexError\n\n    result = []\n    while r:\n        c, n, r = c * r",
+      "action": "3:toolu_01TbAmFdT4nBUiiPEphYvB2f"
+    }
+  ],
+  "input_tokens": 10085,
+  "output_tokens": 552,
+  "cost_usd": 0.025689999999999998,
+  "elapsed_s": 13.227,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

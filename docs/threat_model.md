@@ -79,7 +79,8 @@ reproduces the original attack (`tests/test_security.py`); each test was checked
 - **The sandbox is opt-in.** The default (`--sandbox none`) keeps the offline tests runnable without Docker, but
   then test code can read or write any file your user account can, including `.env`, and use the network. Set
   `CODEFIX_SANDBOX=docker` in `.env` for real use. The Nov 26 evaluation ran before the sandbox existed (mode
-  none); `codefix validate-cases --sandbox docker` gives every case the same grader verdicts inside the container.
+  none); `codefix validate-cases --sandbox docker` gives every case the same grader verdicts inside the container,
+  and a Nov 27 confirmation run of the final version inside it passed 38/39, the same as without it.
 - **What the docker sandbox does not stop.** Containers share the kernel with the host (on a Mac, Docker Desktop's
   Linux VM adds a second wall); a kernel or Docker escape is out of scope. Code inside the container can still burn
   its CPU and memory allowance until the timeout, and it can read the folder under test, which is a copy of your
