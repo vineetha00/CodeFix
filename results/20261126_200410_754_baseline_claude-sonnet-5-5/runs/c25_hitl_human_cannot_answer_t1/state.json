@@ -1,0 +1,20 @@
+{
+  "run_id": "c25_hitl_human_cannot_answer_t1",
+  "system": "baseline",
+  "issue": "Some of our invoices look wrong to a customer. Please sort it out.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c25_hitl_human_cannot_answer",
+  "status": "needs_info",
+  "summary": "The issue doesn't say what looks wrong on the invoices, and I can't see a clear defect in the code. The discount, tax, shipping and rounding logic each match their docstrings. Which invoices are affected, and what is wrong with them (total, discount, tax, shipping, or formatting)? Please give a sample input (items, region, zone, discount), the output you got, and the output you expected.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5254,
+  "output_tokens": 293,
+  "cost_usd": 0.013438,
+  "elapsed_s": 3.416,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

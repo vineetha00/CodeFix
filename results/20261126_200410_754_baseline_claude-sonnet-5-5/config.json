@@ -1,0 +1,38 @@
+{
+  "system": "baseline",
+  "kind": "baseline",
+  "variant": null,
+  "trials": 3,
+  "settings": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4096,
+    "sampling": "model defaults (no sampling parameters sent)",
+    "max_steps": 20,
+    "max_cost_usd": 0.5,
+    "max_seconds": 300.0,
+    "max_tool_calls_per_turn": 8,
+    "max_questions": 3,
+    "test_timeout_s": 30,
+    "variant": "final"
+  },
+  "cases": [
+    "c21_hitl_steered_away_from_tax",
+    "c22_hitl_first_edit_rejected",
+    "c23_hitl_question_resolves_ambiguity",
+    "c24_hitl_clear_bug_needs_no_question",
+    "c25_hitl_human_cannot_answer",
+    "c26_hitl_only_the_human_knows_the_number",
+    "c29_interrupt_after_answer_threshold"
+  ],
+  "approval": "auto-approve",
+  "simulated_human_cases": [
+    "c21_hitl_steered_away_from_tax",
+    "c22_hitl_first_edit_rejected",
+    "c23_hitl_question_resolves_ambiguity",
+    "c24_hitl_clear_bug_needs_no_question",
+    "c25_hitl_human_cannot_answer",
+    "c26_hitl_only_the_human_knows_the_number",
+    "c29_interrupt_after_answer_threshold"
+  ],
+  "max_total_cost_usd": 10.0
+}

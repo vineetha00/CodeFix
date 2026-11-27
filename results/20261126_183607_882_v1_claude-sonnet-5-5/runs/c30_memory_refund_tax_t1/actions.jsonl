@@ -1,0 +1,4 @@
+{"action": "4:toolu_01G4o89o4M5DJZ1SN8ZsDUW9", "kind": "approval", "approved": false, "reason": "money.py is shared with the payments service; do not change it. Handle special cases such as refunds in the module that calls it.", "by": "simulated-human", "seq": 23}
+{"action": "5:toolu_01D1wur68WM51Eo8woP1hMEN", "kind": "approval", "approved": true, "reason": "", "by": "simulated-human", "seq": 31}
+{"action": "5:toolu_01D1wur68WM51Eo8woP1hMEN", "kind": "exec_start", "tool": "apply_edit", "fingerprint_before": "afe783387462bd3d005273bb52e898ed874508bd1a5acecf063a2fb3ed2cec0e"}
+{"action": "5:toolu_01D1wur68WM51Eo8woP1hMEN", "kind": "exec_done", "ok": true, "output": "Edit applied to billing/tax.py (1 replacement)."}

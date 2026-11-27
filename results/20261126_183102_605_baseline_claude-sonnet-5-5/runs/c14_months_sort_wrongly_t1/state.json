@@ -1,0 +1,28 @@
+{
+  "run_id": "c14_months_sort_wrongly_t1",
+  "system": "baseline",
+  "issue": "The monthly revenue report puts October before February. Months should be in calendar order.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c14_months_sort_wrongly",
+  "status": "fixed",
+  "summary": "month_key formatted the month without zero padding, so string sorting put '2024-10' before '2024-2'. It now uses a two-digit month ('2024-02'), which sorts in calendar order and matches the expected key format in the tests.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/report.py",
+      "old": "return f\"{d.year:04d}-{d.month}\"",
+      "new": "return f\"{d.year:04d}-{d.month:02d}\""
+    }
+  ],
+  "input_tokens": 5340,
+  "output_tokens": 159,
+  "cost_usd": 0.01227,
+  "elapsed_s": 2.188,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

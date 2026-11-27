@@ -1,0 +1,80 @@
+{
+  "run_id": "c04_discount_rounding_t2",
+  "system": "agent",
+  "issue": "apply_discount() rounds 5.025 down to 5.02 for a 50% discount on 10.05. Our invoices round half up to the nearest cent, so we expect 5.03.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c04_discount_rounding",
+  "status": "fixed",
+  "summary": "In cart.py, apply_discount() called quantize() without a rounding mode, so it used the default ROUND_HALF_EVEN and gave 5.02. I passed rounding=ROUND_HALF_UP, which was already imported. The discount on 10.05 at 50% now gives 5.03. All 5 tests pass, including test_discount_rounds_half_up.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def apply_discount\"}",
+      "ok": true,
+      "result": "cart.py:9: def apply_discount(total: Decimal, percent: int) -> Decimal:"
+    },
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "cart.py\ntests/test_cart.py"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"cart.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Shopping cart totals. All money is Decimal and rounds half up to cents.\"\"\"\n   2 | from decimal import ROUND_HALF_UP, Decimal\n   3 | \n   4 | \n   5 | def line_total(price: Decimal, qty: int) -> Decimal:\n   6 |     return (price * qty).quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n   7 | ... [truncated 657 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_cart.py\"}",
+      "ok": true,
+      "result": "   1 | from decimal import Decimal\n   2 | \n   3 | import pytest\n   4 | \n   5 | from cart import apply_discount, cart_total, line_total\n   6 | \n   7 | \n   8 | def test_line_total_rounds_half_up():\n   9 |     assert line_total(Decimal(\"0.125\"), 1) == Decimal(\"0.13\")\n  10 | \n  11 | \n  12 | def test_app... [truncated 548 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"cart.py\", \"old\": \"    return discounted.quantize(Decimal(\\\"0.01\\\"))\", \"new\": \"    return discounted.quantize(Decimal(\\\"0.01\\\"), rounding=ROUND_HALF_UP)\"}",
+      "ok": true,
+      "result": "Edit applied to cart.py (1 replacement).",
+      "action": "3:toolu_01UgqsUrvaKMFwmH55NTiqmG"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n.....                                                                    [100%]\n5 passed in 0.01s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In cart.py, apply_discount() called quantize() without a rounding mode, so it used the default ROUND_HALF_EVEN and gave 5.02. I passed rounding=ROUND_HALF_UP, which was already imported. The discount on 10.05 at 50% now gives 5.03. All 5 tests pass, including test_dis... [truncated 23 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "cart.py",
+      "old": "    return discounted.quantize(Decimal(\"0.01\"))",
+      "new": "    return discounted.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)",
+      "action": "3:toolu_01UgqsUrvaKMFwmH55NTiqmG"
+    }
+  ],
+  "input_tokens": 13195,
+  "output_tokens": 543,
+  "cost_usd": 0.03182,
+  "elapsed_s": 6.986,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "v1",
+  "resumes": 0
+}

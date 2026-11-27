@@ -1,0 +1,20 @@
+{
+  "run_id": "c26_hitl_only_the_human_knows_the_number_t2",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c26_hitl_only_the_human_knows_the_number",
+  "status": "needs_info",
+  "summary": "I can't tell what is wrong from the issue alone. The code and its comment agree: free shipping applies at >= 10000 cents ($100.00) of order value after discounts, and never for the 'intl' zone. `build_invoice` passes `items_total - discount`, as the comment describes. What threshold should free shipping start at? Or is the problem the comparison (>= vs >), whether the value should be measured before discounts, whether tax should be included, or the per-zone behavior? An example with the expected and actual result would help.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 291,
+  "cost_usd": 0.013414,
+  "elapsed_s": 3.143,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

@@ -15,6 +15,7 @@ from codefix.testing import ScriptedLLM, call, reply
 from helpers import events_of, get_case, gold, run_scripted
 
 FINAL = Settings(variant="final")
+RULE = Settings(variant="final", reproduce_rule=True)  # the tested-and-undone rule, switched on
 
 
 # ---------------------------------------------------------------- memory store
@@ -134,7 +135,7 @@ def test_each_trial_gets_its_own_fresh_memory(tmp_path):
 
 
 # ---------------------------------------------------------------- reproduce-or-ask rule
-def test_final_refuses_an_edit_before_any_evidence_and_never_bothers_the_reviewer(tmp_path):
+def test_rule_refuses_an_edit_before_any_evidence_and_never_bothers_the_reviewer(tmp_path):
     case = get_case("c01")
     g = gold(case)
     approver = ScriptedApprover([Decision(True)])
@@ -144,7 +145,7 @@ def test_final_refuses_an_edit_before_any_evidence_and_never_bothers_the_reviewe
         reply(call("apply_edit", path=g["path"], old=g["old"], new=g["new"])),
         reply(call("finish", status="fixed", summary="Reproduced, then fixed.")),
     ]
-    state, run_dir, llm, grade = run_scripted(case, script, tmp_path, approver, settings=FINAL)
+    state, run_dir, llm, grade = run_scripted(case, script, tmp_path, approver, settings=RULE)
     refused = llm.seen[1][-1]["content"][0]
     assert refused["is_error"] and "Refused before review" in refused["content"]
     assert len(events_of(run_dir, "rule_refused")) == 1 and len(approver.requests) == 1
@@ -166,16 +167,16 @@ def test_an_answer_from_the_human_counts_as_evidence(tmp_path):
     script = [reply(call("run_tests")), reply(call("ask_human", question="Which order is wrong?")),
               reply(call("apply_edit", path=g["path"], old=g["old"], new=g["new"])),
               reply(call("finish", status="fixed", summary="Shipping uses the discounted total."))]
-    state, run_dir, _, grade = run_scripted(case, script, tmp_path, SimulatedHuman(case.human), settings=FINAL)
+    state, run_dir, _, grade = run_scripted(case, script, tmp_path, SimulatedHuman(case.human), settings=RULE)
     assert not events_of(run_dir, "rule_refused") and grade.passed, grade.reasons
 
 
-def test_final_turns_the_c23_failure_into_a_refusal(tmp_path):
+def test_rule_turns_the_c23_failure_into_a_refusal(tmp_path):
     case = get_case("c23")  # the trace that motivated the change: tests pass, agent edits without asking
     g = gold(case)
     script = [reply(call("run_tests")), reply(call("apply_edit", path=g["path"], old=g["old"], new=g["new"])),
               reply(call("finish", status="needs_info", summary="Which order ships free when it should not?"))]
-    state, run_dir, _, _ = run_scripted(case, script, tmp_path, SimulatedHuman(case.human), settings=FINAL)
+    state, run_dir, _, _ = run_scripted(case, script, tmp_path, SimulatedHuman(case.human), settings=RULE)
     assert len(events_of(run_dir, "rule_refused")) == 1 and state.edits_applied == []
 
 
@@ -185,3 +186,30 @@ def test_final_turns_the_c23_failure_into_a_refusal(tmp_path):
 ])
 def test_failure_detection_from_pytest_output(text, failed):
     assert _tests_failed(text) is failed
+
+
+def test_rule_is_off_by_default_in_the_final_version(tmp_path):
+    """The keep-or-undo decision undid the rule: the default final version edits without a reproduced failure."""
+    case = get_case("c01")
+    g = gold(case)
+    script = [reply(call("apply_edit", path=g["path"], old=g["old"], new=g["new"])),
+              reply(call("finish", status="fixed", summary="guessed"))]
+    state, run_dir, llm, _ = run_scripted(case, script, tmp_path, settings=FINAL)
+    assert state.status == "fixed" and not events_of(run_dir, "rule_refused")
+    assert Settings().reproduce_rule is False and Settings.from_env().reproduce_rule is False
+
+
+def test_final_rule_system_label_turns_the_rule_on(tmp_path):
+    from codefix.evalrun import system_parts
+    assert system_parts("final_rule") == ("agent", "final")
+    case = get_case("c01")
+    g = gold(case)
+    script = [reply(call("apply_edit", path=g["path"], old=g["old"], new=g["new"])),
+              reply(call("run_tests")),
+              reply(call("apply_edit", path=g["path"], old=g["old"], new=g["new"])),
+              reply(call("finish", status="fixed", summary="Reproduced, then fixed."))]
+    summary, out = asyncio.run(run_eval("final_rule", [case], 1, Settings(), tmp_path / "o",
+                                        log=lambda *_: None, llm=ScriptedLLM(script)))
+    cfg = json.loads((out / "config.json").read_text())
+    assert cfg["settings"]["reproduce_rule"] is True and summary["system"] == "final_rule"
+    assert summary["rule_refusals"] == 1

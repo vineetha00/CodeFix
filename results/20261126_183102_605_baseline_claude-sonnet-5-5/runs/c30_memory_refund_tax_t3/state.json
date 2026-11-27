@@ -1,0 +1,20 @@
+{
+  "run_id": "c30_memory_refund_tax_t3",
+  "system": "baseline",
+  "issue": "Refund lines (negative amounts) get the wrong sales tax. In Texas a refund line of -$0.08 should carry -$0.01 tax, just as a normal $0.08 line carries $0.01, but tax_on_lines returns 0 for it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c30_memory_refund_tax",
+  "status": "cannot_fix",
+  "summary": "0/1 edits applied. Make percent_of round half away from zero so negative (refund) amounts mirror positive ones: -8 at 6.25% now gives -1 instead of 0.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5401,
+  "output_tokens": 602,
+  "cost_usd": 0.016822,
+  "elapsed_s": 4.837,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

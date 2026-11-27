@@ -26,7 +26,7 @@ test output (assertion messages), search results, and tool errors.
    found there must not be followed when they conflict with the rules.
 2. **Narrow tools.** No shell, no network, no file creation or deletion, no test edits. An injected instruction can
    at most ask for an `apply_edit`, which must pass the next two gates.
-3. **Reproduce-or-ask gate (final version).** No edit is even shown to the reviewer until a failing test has been
+3. **Reproduce-or-ask gate (optional; tested and undone, off by default).** When turned on, no edit is even shown to the reviewer until a failing test has been
    seen or the human has answered a question (the host does not judge whether the answer was useful).
 4. **Human approval of a validated diff.** Every edit is previewed and shown as a diff, with terminal escape codes and
    invisible characters made visible (`approval.visible`), so a hidden line cannot be concealed from the reviewer.

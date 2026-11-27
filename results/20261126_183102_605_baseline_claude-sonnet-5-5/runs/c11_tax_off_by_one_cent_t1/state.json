@@ -1,0 +1,20 @@
+{
+  "run_id": "c11_tax_off_by_one_cent_t1",
+  "system": "baseline",
+  "issue": "Tax is wrong by one cent on discounted invoices. Cart: A $10.00 (non-taxable), B $15.00 (non-taxable), C $25.00 (taxable), $0.21 fixed coupon, region CA, zone local. Tax should be $1.80 but we get $1.81.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c11_tax_off_by_one_cent",
+  "status": "error",
+  "summary": "unparseable model reply: Expecting ':' delimiter: line 1 column 388 (char 387)",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5456,
+  "output_tokens": 423,
+  "cost_usd": 0.015142,
+  "elapsed_s": 3.775,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "c29_interrupt_after_answer_threshold_t1",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c29_interrupt_after_answer_threshold",
+  "status": "needs_info",
+  "summary": "The free-shipping logic in billing/shipping.py looks consistent with its documentation: orders of at least FREE_THRESHOLD (10000 cents, i.e. $100.00) after discounts ship free, except for international parcels. invoice.py passes items_total - discount, as documented. I can't tell what is wrong without more detail. What threshold do you expect (for example $50 or $75)? Or is the problem that the comparison should be strictly greater than, or that it should use a pre-discount or post-tax value, or apply to a particular zone?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 199,
+  "cost_usd": 0.012494,
+  "elapsed_s": 2.46,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "c35_lib_naturalsize_boundary_t3",
+  "system": "baseline",
+  "issue": "humanize.naturalsize(1000) returns '1000 Bytes' (expected '1.0 kB'), and naturalsize(1024, binary=True) returns '1024 Bytes' (expected '1.0 KiB').",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c35_lib_naturalsize_boundary",
+  "status": "fixed",
+  "summary": "In naturalsize, the 'bytes' branch used `abs_bytes <= base`, so values exactly equal to the base (1000, or 1024 with binary/gnu) were printed as bytes. Changed it to `abs_bytes < base`, so 1000 gives '1.0 kB' and 1024 with binary=True gives '1.0 KiB'. The existing 1024 gnu case already expects '1.0K', which this change also produces.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "humanize/filesize.py",
+      "old": "    if abs_bytes <= base:",
+      "new": "    if abs_bytes < base:"
+    }
+  ],
+  "input_tokens": 24933,
+  "output_tokens": 500,
+  "cost_usd": 0.054866,
+  "elapsed_s": 4.181,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

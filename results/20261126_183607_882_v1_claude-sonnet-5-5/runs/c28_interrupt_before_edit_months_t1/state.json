@@ -1,0 +1,37 @@
+{
+  "run_id": "c28_interrupt_before_edit_months_t1",
+  "system": "agent",
+  "issue": "The monthly revenue report puts October before February. Months should be in calendar order.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c28_interrupt_before_edit_months",
+  "status": "interrupted",
+  "summary": "interrupted (simulated interruption at before_edit); resume with `codefix resume`",
+  "step_count": 2,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"month|sort\"}",
+      "ok": true,
+      "result": "billing/discounts.py:28: order = sorted(range(len(subtotals)), key=lambda i: (-(raw[i] % total), i))\nbilling/report.py:6: def month_key(d: date) -> str:\nbilling/report.py:7: return f\"{d.year:04d}-{d.month}\"\nbilling/report.py:10: def revenue_by_month(rows: list[tuple[date, int]]) -> dict[str, int]:\nb... [truncated 685 chars]"
+    }
+  ],
+  "edits_applied": [],
+  "input_tokens": 4277,
+  "output_tokens": 214,
+  "cost_usd": 0.010693999999999999,
+  "elapsed_s": 2.784,
+  "faults_fired": [
+    "interrupt:before_edit"
+  ],
+  "questions_asked": [],
+  "variant": "v1",
+  "resumes": 0
+}

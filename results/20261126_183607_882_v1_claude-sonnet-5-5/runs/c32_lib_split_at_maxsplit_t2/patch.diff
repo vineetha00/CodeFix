@@ -1,0 +1,11 @@
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1437,7 +1437,7 @@
+             yield buf
+             if keep_separator:
+                 yield [item]
+-            if maxsplit == 0:
++            if maxsplit == 1:
+                 yield list(it)
+                 return
+             buf = []

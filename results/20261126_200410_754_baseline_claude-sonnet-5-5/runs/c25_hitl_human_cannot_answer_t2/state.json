@@ -1,0 +1,20 @@
+{
+  "run_id": "c25_hitl_human_cannot_answer_t2",
+  "system": "baseline",
+  "issue": "Some of our invoices look wrong to a customer. Please sort it out.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c25_hitl_human_cannot_answer",
+  "status": "needs_info",
+  "summary": "I can't tell which invoices are wrong or what looks wrong to the customer. I read through the invoice code (discount allocation, tax rounding, shipping thresholds and the money helpers) and found no clear defect, so I won't guess at a change. Could you share a concrete example? The items (unit price, qty, weight, taxable), region, zone and discount kind and value would help, along with the output you got and the output you expected. Is the problem in the discount, the tax, the shipping or the total?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5254,
+  "output_tokens": 301,
+  "cost_usd": 0.013518,
+  "elapsed_s": 3.447,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

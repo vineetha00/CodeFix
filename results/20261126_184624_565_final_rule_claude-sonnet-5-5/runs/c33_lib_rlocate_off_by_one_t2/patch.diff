@@ -1,0 +1,11 @@
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -3214,7 +3214,7 @@
+     if window_size is None:
+         try:
+             len_iter = len(iterable)
+-            return (len_iter - i for i in locate(reversed(iterable), pred))
++            return (len_iter - 1 - i for i in locate(reversed(iterable), pred))
+         except TypeError:
+             pass
+ 

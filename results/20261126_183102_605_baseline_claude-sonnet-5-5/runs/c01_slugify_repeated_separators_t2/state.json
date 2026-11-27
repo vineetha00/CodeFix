@@ -1,0 +1,28 @@
+{
+  "run_id": "c01_slugify_repeated_separators_t2",
+  "system": "baseline",
+  "issue": "slugify() produces repeated hyphens. slugify(\"Hello,  World!\") returns \"hello---world\" but we expect \"hello-world\". Please fix.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c01_slugify_repeated_separators",
+  "status": "fixed",
+  "summary": "In slugify(), the regex replaced each non-alphanumeric character with its own hyphen. It now replaces each run of non-alphanumeric characters with a single hyphen, so \"Hello,  World!\" becomes \"hello-world\".",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "textutils.py",
+      "old": "re.sub(r\"[^a-z0-9]\", \"-\", text.lower())",
+      "new": "re.sub(r\"[^a-z0-9]+\", \"-\", text.lower())"
+    }
+  ],
+  "input_tokens": 888,
+  "output_tokens": 184,
+  "cost_usd": 0.003616,
+  "elapsed_s": 1.433,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

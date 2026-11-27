@@ -1,0 +1,20 @@
+{
+  "run_id": "c29_interrupt_after_answer_threshold_t2",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c29_interrupt_after_answer_threshold",
+  "status": "needs_info",
+  "summary": "I can't tell what the free-shipping threshold should be. `FREE_THRESHOLD` in billing/shipping.py is 10000 cents ($100.00), and the code matches its comment. It applies free shipping at `>=` that value, measured after discounts, and `build_invoice` passes `items_total - discount`. I can't see anything inconsistent. What order value should free shipping start at, and should an order of exactly that value qualify? Also, is the problem the number itself, the `>=` boundary, or the fact that the check ignores something such as tax or the pre-discount total?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 344,
+  "cost_usd": 0.013944,
+  "elapsed_s": 3.745,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

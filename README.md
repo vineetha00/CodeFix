@@ -12,9 +12,10 @@ changing anything. The final version adds three things the course requires:
   edit twice or asking the human the same thing twice.
 - **One memory rule.** CodeFix remembers only the reasons a human gave when rejecting an edit, per repository, and
   shows them to the agent next time. You can list, edit or delete them.
-- **One change chosen from a failed trace.** The agent may not edit until it has seen a failing test or the human has
-  answered a question (from the first version's c23 failure). The host checks that a question was answered, not
-  that the answer was useful.
+- **One change chosen from a failed trace, tested, then undone.** From the first version's c23 failure: the agent
+  may not edit until it has seen a failing test or the human has answered a question. It fixed c23 (0/3 to 3/3) but
+  made one human-denial trial fail, which the keep-or-undo rule written in advance does not allow, so it is **off by
+  default** and kept as the evaluation system `final_rule` ([improvement plan](docs/improvement_plan.md)).
 
 Docs: [architecture](docs/architecture.md) · [threat model](docs/threat_model.md) ·
 [improvement plan](docs/improvement_plan.md) · [failure analysis](docs/failure_analysis.md) ·
@@ -111,7 +112,7 @@ or edit the JSON file directly. Every evaluation trial starts with an empty memo
 ## Tests (offline, no API key needed)
 
 ```bash
-python -m pytest -q          # 177 tests: tools, MCP round trip, approval, limits, recovery, resume, memory, grader, security
+python -m pytest -q          # 179 tests: tools, MCP round trip, approval, limits, recovery, resume, memory, grader, security
 codefix validate-cases       # all 39 cases with the gold fix and a do-nothing outcome
 ```
 
@@ -139,7 +140,8 @@ or `needs_info`) plus the gold edit(s); **PASS/FAIL rule** = `pass_rule`, writte
 Three systems are compared on the same cases, graders, starting conditions and trial budget:
 **baseline** (one model call; sees the issue and every `.py` file; replies with JSON edits through the same approval
 gate), **v1** (the agent as in the first version: no reproduce-or-ask rule, no memory, not resumed after an interruption) and
-**final**. Interruption and memory cases test capabilities v1 lacks by design, so the comparison table also prints a
+**final** (resume and memory; the undone rule is off). `final_rule` (final plus the undone rule) can be run with
+`--systems final_rule`. Interruption and memory cases test capabilities v1 lacks by design, so the comparison table also prints a
 "comparable" headline without them, which is what the keep-or-undo decision uses. The baseline makes one call, so an
 interruption cannot hit it; like injected tool faults, those cases judge it on the fix alone.
 
@@ -195,7 +197,7 @@ as data, cannot do more than propose an edit, and is tested by four injection ca
 
 ```
 src/codefix/
-  agent.py        agent loop: validation, reproduce-or-ask gate, approval, limits, state, trace, resume
+  agent.py        agent loop: validation, optional reproduce gate, approval, limits, state, trace, resume
   checkpoint.py   checkpoint, action journal, file fingerprints, injected interruptions
   memory.py       the memory rule (reviewer notes per repository)
   mcp_server.py   MCP server (stdio): list_files, read_file, search_code, run_tests, preview_edit, apply_edit
@@ -236,7 +238,7 @@ is checked, recovery and evaluation.
 | Model actions | one bash command per step | six typed MCP tools plus local `finish` and `ask_human` (`mcp_server.build_server`, `Agent._dispatch`) |
 | Argument checking | free-form shell text | JSON-schema validation before every call (`Agent._dispatch`) |
 | Writes | anything a shell command can do | only exact, unique replacements in existing non-test `.py` files (`Workspace._plan_edit`, `Workspace.apply_edit`) |
-| Human control | `confirm` mode: confirm or reject every command, read or write | only mutating tools are gated; the human sees a validated diff (`InteractiveApprover.decide`); rejection reasons go back to the model and into memory; the agent can ask a question (`Agent._ask_human`); edits need evidence first (reproduce-or-ask gate in `Agent._mutate`) |
+| Human control | `confirm` mode: confirm or reject every command, read or write | only mutating tools are gated; the human sees a validated diff (`InteractiveApprover.decide`); rejection reasons go back to the model and into memory; the agent can ask a question (`Agent._ask_human`); optional reproduce-or-ask gate in `Agent._mutate` (tested and undone; off by default) |
 | Limits and state | `step_limit`, `cost_limit` | step, cost and wall-clock limits that carry across resumes (`Agent._loop`); `state.json` after every tool call |
 | Recovery | not described | checkpoint and action journal; resume without repeating actions (`checkpoint.py`, `runner.resume_run`) |
 | Memory | not described | reviewer rejection reasons per repository, user can list and delete (`memory.py`) |
@@ -252,7 +254,7 @@ is checked, recovery and evaluation.
 - *MCP and sandbox:* `build_server`, `guarded`, `FaultInjector` in `mcp_server.py`; `McpWorkspaceClient`; `Workspace` in `workspace.py`.
 - *Evaluation:* `grade_run`, `check_approvals`, `replay_edits`, `repeated_actions`, `validate_case` in `grading.py`; `run_eval`,
   `summarize`, `system_parts` in `evalrun.py`; `comparison_markdown` in `report.py`; case builders in `scripts/`.
-- *Tests:* 177 offline tests; `tests/test_resume.py`, `tests/test_memory_and_rule.py`, `tests/test_security.py` reproduce each
+- *Tests:* 179 offline tests; `tests/test_resume.py`, `tests/test_memory_and_rule.py`, `tests/test_security.py` reproduce each
   behavior or attack, and each was checked to fail when its safeguard is removed.
 
 ## Verification note
@@ -260,7 +262,7 @@ is checked, recovery and evaluation.
 - **Models used:** `claude-sonnet-5-5` through the Anthropic API for the agent and the baseline (settings and limits saved in
   each results folder's `config.json`). Claude (through Claude Code) was also used to help design, write and test the code.
   Offline tests use a scripted stand-in model.
-- **How tested:** 177 offline tests and `codefix validate-cases` (all 39 cases with a gold fix and a do-nothing outcome);
+- **How tested:** 179 offline tests and `codefix validate-cases` (all 39 cases with a gold fix and a do-nothing outcome);
   real-model evaluation of baseline, v1 and final with k = 3 (**TODO: headline numbers after the Dec 1 runs**).
 - **Known limitation:** no container sandbox (an approved edit can run arbitrary code during tests); evaluation uses
   auto-approval and a scripted human, so a real reviewer's judgement is not measured.

@@ -75,4 +75,25 @@ Otherwise undo it (set the default variant's rule off), re-run, and report both 
 **Then freeze.** Only after the decision: `codefix eval-all --split heldout` (baseline, v1 and final on c16-c20 and
 c36-c39, which have never been run) with the same k, graders and limits.
 
-**Result:** _to be filled in from the runs (see README Results)._
+**Result (Nov 26): UNDO.** Dev (`results/20261126_185804_comparison_dev.md`) and hitl
+(`results/20261126_201225_comparison_hitl.md`), k = 3, `final` with the rule on vs `v1`, comparable cases only
+(20 dev + 6 hitl = 26 cases, 78 trials each):
+
+| Check | v1 | final + rule | Holds? |
+|---|---|---|---|
+| 1. pass^3 (cases passing all 3 trials) | 25/26 | 25/26 | yes |
+| 2. no category's trial success drops | human_denial 6/6 | human_denial **5/6** | **no** |
+| 3. c23 trials passed | 0/3 | 3/3 | yes |
+| 4. overall trial success | 75/78 | 77/78 | yes |
+| 5. cost per success | $0.0371 | $0.0402 (+8.5%) | yes |
+
+The rule fixed the case it was built for (c23: the agent now asks before editing on a report it cannot reproduce),
+but check 2 fails: in c22 trial 2 the reviewer rejected a correct edit, the agent asked a follow-up question, was
+told "I do not have any more information", and finished `cannot_fix` instead of re-proposing a smaller edit. The
+v1 agent never asked in c22 and passed 3/3. The rule's prompt paragraph tells the agent not to edit when "the human
+cannot tell you what is wrong", which plausibly pushed it to give up after the unhelpful answer, so the drop is not
+obviously noise. Because the rule was written before any run, the change is undone rather than the rule bent:
+`Settings.reproduce_rule` now defaults to off; the default `final` system keeps resume and memory only, and the
+rule is kept as the evaluation system `final_rule` so both results can be reproduced. Next: re-run `final` (rule
+off) on dev and hitl, then freeze and run the held-out cases. Re-run result: _to be filled in._
+

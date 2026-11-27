@@ -1,0 +1,9 @@
+--- a/billing/shipping.py
++++ b/billing/shipping.py
+@@ -10,5 +10,5 @@
+     if items_total_after_discount >= FREE_THRESHOLD and zone != "intl":
+         return 0
+     base, per_100g = ZONES[zone]
+-    units = weight_g // 100
++    units = -(-weight_g // 100)
+     return base + units * per_100g

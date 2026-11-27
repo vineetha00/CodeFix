@@ -25,9 +25,12 @@ class Settings:
     max_tool_calls_per_turn: int = 8  # tool calls run from one model reply; the rest get an error
     max_questions: int = 3  # ask_human calls per run (only when a human is available)
     test_timeout_s: int = 30
-    # "final" = the final version: reproduce-or-ask rule and reviewer memory on. "v1" = the first version's
+    # "final" = the final version: resume after interruption and reviewer memory on. "v1" = the first version's
     # behaviour (both off), kept so the first and final versions can be compared on the same cases and graders.
     variant: str = "final"
+    # The reproduce-or-ask rule (final variant only). It was tested and UNDONE by the pre-registered keep-or-undo
+    # rule (docs/improvement_plan.md), so it is off by default; `final_rule` in evaluation turns it on.
+    reproduce_rule: bool = False
 
     @classmethod
     def from_env(cls, **overrides) -> "Settings":
@@ -38,6 +41,7 @@ class Settings:
             max_cost_usd=float(env.get("CODEFIX_MAX_COST_USD", 0.50)),
             max_seconds=float(env.get("CODEFIX_MAX_SECONDS", 300)),
             variant=env.get("CODEFIX_VARIANT", "final"),
+            reproduce_rule=env.get("CODEFIX_REPRODUCE_RULE", "0").strip().lower() in ("1", "true", "yes"),
         )
         if overrides.get("variant") not in (None, "final", "v1"):
             raise ValueError("variant must be 'final' or 'v1'")

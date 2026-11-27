@@ -1,0 +1,12 @@
+--- a/billing/tax.py
++++ b/billing/tax.py
+@@ -10,4 +10,8 @@
+     if region not in RATES_BP:
+         raise ValueError(f"unknown region: {region}")
+     rate = RATES_BP[region]
+-    return sum(percent_of(amount, rate) for amount, taxable in lines if taxable)
++    return sum(
++        percent_of(amount, rate) if amount >= 0 else -percent_of(-amount, rate)
++        for amount, taxable in lines
++        if taxable
++    )

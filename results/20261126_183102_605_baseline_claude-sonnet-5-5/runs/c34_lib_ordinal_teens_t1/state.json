@@ -1,0 +1,28 @@
+{
+  "run_id": "c34_lib_ordinal_teens_t1",
+  "system": "baseline",
+  "issue": "Our leaderboard built with humanize.ordinal shows '11st', '12nd' and '113rd'. They should be '11th', '12th', '113th'.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c34_lib_ordinal_teens",
+  "status": "fixed",
+  "summary": "Fix ordinal special-case check to use abs(value) % 100 so 11, 12, 13 (and 111, 113, etc.) get 'th'.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "humanize/number.py",
+      "old": "    if value % 10 in (11, 12, 13):  # special case",
+      "new": "    if abs(value) % 100 in (11, 12, 13):  # special case"
+    }
+  ],
+  "input_tokens": 24909,
+  "output_tokens": 365,
+  "cost_usd": 0.053468,
+  "elapsed_s": 4.38,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

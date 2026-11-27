@@ -1,0 +1,73 @@
+{
+  "run_id": "c32_lib_split_at_maxsplit_t2",
+  "system": "agent",
+  "issue": "more_itertools.split_at ignores maxsplit by one: list(split_at(range(10), lambda n: n % 2 == 1, maxsplit=2)) gives [[0], [2], [4], [6, 7, 8, 9]] but the docs say [[0], [2], [4, 5, 6, 7, 8, 9]].",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c32_lib_split_at_maxsplit",
+  "status": "fixed",
+  "summary": "In `split_at`, the `maxsplit == 0` check ran before `maxsplit` was decremented. That allowed one extra split. I moved the decrement ahead of the check, so the remainder is now yielded after exactly `maxsplit` splits. The full test suite passes, including the 3 `SplitAtTests` failures that were failing before. The docstring example now gives `[[0], [2], [4, 5, 6, 7, 8, 9]]`.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def split_at\"}",
+      "ok": true,
+      "result": "more_itertools/more.py:1406: def split_at(iterable, pred, maxsplit=-1, keep_separator=False):"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n....................................................................................... [ 12%]\n.................................F....................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 4225 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"more_itertools/more.py\", \"start_line\": 1406, \"end_line\": 1470}",
+      "ok": true,
+      "result": "1406 | def split_at(iterable, pred, maxsplit=-1, keep_separator=False):\n1407 |     \"\"\"Yield lists of items from *iterable*, where each list is delimited by\n1408 |     an item where callable *pred* returns ``True``.\n1409 | \n1410 |         >>> list(split_at('abcdcba', lambda x: x == 'b'))\n1411 |      ... [truncated 2218 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"more_itertools/more.py\", \"old\": \"            if maxsplit == 0:\\n                yield list(it)\\n                return\\n            buf = []\\n            maxsplit -= 1\\n        else:\\n            buf.append(item)\\n    yield buf\\n\\n\\ndef split_before(\", \"new\": \"            maxsplit -= 1\\n  ... [truncated 190 chars]",
+      "ok": true,
+      "result": "Edit applied to more_itertools/more.py (1 replacement).",
+      "action": "3:toolu_01AcuehB5qdbWEL47XVcUsDB"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 2221 chars]"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In `split_at`, the `maxsplit == 0` check ran before `maxsplit` was decremented. That allowed one extra split. I moved the decrement ahead of the check, so the remainder is now yielded after exactly `maxsplit` splits. The full test suite passes, including the 3 `SplitA... [truncated 110 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "more_itertools/more.py",
+      "old": "            if maxsplit == 0:\n                yield list(it)\n                return\n            buf = []\n            maxsplit -= 1\n        else:\n            buf.append(item)\n    yield buf\n\n\ndef split_before(",
+      "new": "            maxsplit -= 1\n            if maxsplit == 0:\n                yield list(it)\n                return\n            buf = []\n        else:\n            buf.append(item)\n    yield buf\n\n\ndef split_before(",
+      "action": "3:toolu_01AcuehB5qdbWEL47XVcUsDB"
+    }
+  ],
+  "input_tokens": 23930,
+  "output_tokens": 747,
+  "cost_usd": 0.055330000000000004,
+  "elapsed_s": 21.133,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

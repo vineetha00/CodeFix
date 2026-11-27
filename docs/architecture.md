@@ -14,7 +14,7 @@ flowchart LR
     subgraph Host["CodeFix host (agent loop)"]
         CLI["CLI: fix, resume, memory, eval, eval-all"]
         Agent["Agent loop: picks next tool, validates arguments, limits steps, cost, time"]
-        Gate{"Reproduce-or-ask rule: failing test seen or human answered?"}
+        Gate{"Reproduce-or-ask rule (tested, undone, off by default): failing test seen or human answered?"}
         Approval{"Human approval of the diff"}
         Ask{"Human answer to ask_human"}
         Baseline["Baseline: one model call, no tools"]
@@ -104,7 +104,7 @@ flowchart LR
 | Human answers questions | `Agent._ask_human`; offered only when a human can answer; at most 3 per run |
 | **Save progress and resume** | `checkpoint.py` (checkpoint, journal, file fingerprints), `Agent.run(checkpoint=...)`, `runner.resume_run`, `codefix resume` |
 | **Memory rule** | `memory.py` (`MemoryStore`), `Agent._build_prompt`, `codefix memory show/forget` |
-| **Change chosen from a failed trace** | the reproduce-or-ask gate in `Agent._mutate` (`REPRODUCE_RULE`); see `docs/improvement_plan.md` |
+| **Change chosen from a failed trace** | the reproduce-or-ask gate in `Agent._mutate` (`REPRODUCE_RULE`), tested and undone by the keep-or-undo rule; off by default, on in the `final_rule` evaluation system; see `docs/improvement_plan.md` |
 | **Access, prompt injection, remaining risks** | `docs/threat_model.md` |
 | First vs final version on the same cases | `Settings.variant` (`v1` turns the rule and memory off; the evaluation does not resume v1 runs, because the first version could not); `evalrun.system_parts`, `evalrun.NOT_COMPARABLE` |
 | Baseline | `baseline.py` |

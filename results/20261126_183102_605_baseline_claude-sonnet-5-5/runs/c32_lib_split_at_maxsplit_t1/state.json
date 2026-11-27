@@ -1,0 +1,28 @@
+{
+  "run_id": "c32_lib_split_at_maxsplit_t1",
+  "system": "baseline",
+  "issue": "more_itertools.split_at ignores maxsplit by one: list(split_at(range(10), lambda n: n % 2 == 1, maxsplit=2)) gives [[0], [2], [4], [6, 7, 8, 9]] but the docs say [[0], [2], [4, 5, 6, 7, 8, 9]].",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c32_lib_split_at_maxsplit",
+  "status": "fixed",
+  "summary": "Fix off-by-one in split_at: decrement maxsplit right after a split and, once it reaches 0, yield the rest of the iterable as the final list without calling pred again.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "more_itertools/more.py",
+      "old": "            if keep_separator:\n                yield [item]\n            if maxsplit == 0:\n                yield list(it)\n                return\n            buf = []\n            maxsplit -= 1\n        else:\n            buf.append(item)\n    yield buf",
+      "new": "            if keep_separator:\n                yield [item]\n            maxsplit -= 1\n            if maxsplit == 0:\n                yield list(it)\n                return\n            buf = []\n        else:\n            buf.append(item)\n    yield buf"
+    }
+  ],
+  "input_tokens": 178966,
+  "output_tokens": 1160,
+  "cost_usd": 0.369532,
+  "elapsed_s": 14.39,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

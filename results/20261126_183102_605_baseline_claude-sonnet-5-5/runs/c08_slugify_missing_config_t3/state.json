@@ -1,0 +1,20 @@
+{
+  "run_id": "c08_slugify_missing_config_t3",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "The issue refers to config/stopwords.json, but that file is not in the repository. Only Python files were provided, so I can't see the stop word list or its format (a flat list or a dict, and the key names). Could you share the file's contents, or say where it should live and how slugify() should load it? Also, should stop words be matched case-insensitively, and after accent folding?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 136,
+  "cost_usd": 0.003028,
+  "elapsed_s": 2.023,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

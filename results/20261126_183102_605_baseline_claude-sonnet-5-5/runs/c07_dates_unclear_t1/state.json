@@ -1,0 +1,20 @@
+{
+  "run_id": "c07_dates_unclear_t1",
+  "system": "baseline",
+  "issue": "Date calculations are off for some inputs. Please fix.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c07_dates_unclear",
+  "status": "needs_info",
+  "summary": "The issue doesn't say which calculation is wrong or give an example input. is_leap_year, days_between and add_business_days all look correct for the cases I checked, and the existing tests cover them. Which function gives the wrong result? Please give a concrete input, the output you get, and the output you expect. If add_business_days is the one, please also say how a weekend start date should be handled.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 887,
+  "output_tokens": 141,
+  "cost_usd": 0.003184,
+  "elapsed_s": 2.156,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

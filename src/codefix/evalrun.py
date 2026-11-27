@@ -97,17 +97,18 @@ def summarize(rows: list[dict], k: int, expected: dict[str, str] | None = None) 
 
 
 SYSTEMS = ("baseline", "v1", "final")
+EXTRA_SYSTEMS = ("final_rule",)  # final + the reproduce-or-ask rule (tested and undone); run it with --systems
 
 
 def system_parts(label: str) -> tuple[str, str | None]:
-    """'baseline' -> ('baseline', None); 'v1' / 'final' -> ('agent', variant). 'agent' is an alias of 'final'."""
+    """'baseline' -> ('baseline', None); 'v1' / 'final' / 'final_rule' -> ('agent', variant). 'agent' = 'final'."""
     if label == "baseline":
         return "baseline", None
-    if label in ("final", "agent"):
+    if label in ("final", "agent", "final_rule"):
         return "agent", "final"
     if label == "v1":
         return "agent", "v1"
-    raise ValueError(f"unknown system '{label}' (choose from {SYSTEMS})")
+    raise ValueError(f"unknown system '{label}' (choose from {SYSTEMS + EXTRA_SYSTEMS})")
 
 
 def estimate_cost(system: str, n_cases: int, trials: int, settings: Settings) -> float:
@@ -129,7 +130,7 @@ async def run_eval(
     label = "final" if system == "agent" else system
     kind, variant = system_parts(label)
     if variant:
-        settings = Settings(**{**settings.as_dict(), "variant": variant})
+        settings = Settings(**{**settings.as_dict(), "variant": variant, "reproduce_rule": label == "final_rule"})
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
     out_dir = Path(out_root) / f"{stamp}_{label}_{settings.model}"
     out_dir.mkdir(parents=True, exist_ok=True)

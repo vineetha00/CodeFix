@@ -1,0 +1,11 @@
+--- a/billing/report.py
++++ b/billing/report.py
+@@ -4,7 +4,7 @@
+ 
+ 
+ def month_key(d: date) -> str:
+-    return f"{d.year:04d}-{d.month}"
++    return f"{d.year:04d}-{d.month:02d}"
+ 
+ 
+ def revenue_by_month(rows: list[tuple[date, int]]) -> dict[str, int]:

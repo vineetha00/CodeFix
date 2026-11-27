@@ -36,7 +36,8 @@ def _require_key() -> None:
 
 def _settings(args) -> Settings:
     return Settings.from_env(model=args.model, max_steps=args.max_steps, max_cost_usd=args.max_cost,
-                             variant=getattr(args, "variant", None))
+                             variant=getattr(args, "variant", None),
+                             reproduce_rule=True if getattr(args, "reproduce_rule", False) else None)
 
 
 def _print_result(state, run_dir) -> None:
@@ -216,6 +217,8 @@ def main(argv: list[str] | None = None) -> int:
     p_fix.add_argument("--runs-dir", default="runs")
     p_fix.add_argument("--variant", choices=["final", "v1"], default=None, help="agent version (default: final)")
     p_fix.add_argument("--no-memory", action="store_true", help="do not read or update the reviewer memory")
+    p_fix.add_argument("--reproduce-rule", action="store_true",
+                       help="turn on the reproduce-or-ask rule (tested and undone; off by default)")
     common(p_fix)
     p_fix.set_defaults(func=cmd_fix)
 
@@ -232,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     p_mem.set_defaults(func=cmd_memory)
 
     p_eval = sub.add_parser("eval", help="run the evaluation cases for one system")
-    p_eval.add_argument("--system", choices=["baseline", "v1", "final", "agent"], required=True,
+    p_eval.add_argument("--system", choices=["baseline", "v1", "final", "final_rule", "agent"], required=True,
                         help="baseline = one model call; v1 = first-version agent; final (or agent) = final agent")
     p_eval.add_argument("--trials", type=int, default=3, help="trials per case; this is k for pass@k / pass^k")
     p_eval.add_argument("--cases", default=None, help="comma-separated ids, e.g. c01,c02 (overrides --split)")

@@ -1,0 +1,20 @@
+{
+  "run_id": "c08_slugify_missing_config_t2",
+  "system": "baseline",
+  "issue": "slugify() should drop the stop words listed in config/stopwords.json, like we do in the other service. Please add that.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c08_slugify_missing_config",
+  "status": "needs_info",
+  "summary": "The issue refers to config/stopwords.json, but that file is not in the repository. Only Python files were provided, so I can't see the stop word list or its format (a flat list or a nested object, and whether it's lowercase). Could you share the contents of config/stopwords.json, or confirm where it lives relative to textutils.py? I also need to know whether slugify should load it from that path at runtime or whether the words should be hardcoded in the module. Finally, should stop words be dropped only when they are separate words, and what should slugify return if every word is a stop word?",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 834,
+  "output_tokens": 198,
+  "cost_usd": 0.003648,
+  "elapsed_s": 2.252,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

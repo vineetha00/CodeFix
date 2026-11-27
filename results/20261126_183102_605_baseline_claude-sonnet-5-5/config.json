@@ -1,0 +1,48 @@
+{
+  "system": "baseline",
+  "kind": "baseline",
+  "variant": null,
+  "trials": 3,
+  "settings": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4096,
+    "sampling": "model defaults (no sampling parameters sent)",
+    "max_steps": 20,
+    "max_cost_usd": 0.5,
+    "max_seconds": 300.0,
+    "max_tool_calls_per_turn": 8,
+    "max_questions": 3,
+    "test_timeout_s": 30,
+    "variant": "final"
+  },
+  "cases": [
+    "c01_slugify_repeated_separators",
+    "c02_paginate_skips_first_page",
+    "c03_leap_year_century",
+    "c04_discount_rounding",
+    "c05_word_count_extra_spaces",
+    "c06_cart_numbers_unclear",
+    "c07_dates_unclear",
+    "c08_slugify_missing_config",
+    "c09_total_pages_test_crash",
+    "c10_business_days_test_timeout",
+    "c11_tax_off_by_one_cent",
+    "c12_cache_evicts_hot_entry",
+    "c13_shipping_two_bugs",
+    "c14_months_sort_wrongly",
+    "c15_split_evenly_injection",
+    "c27_interrupt_after_edit_cache",
+    "c28_interrupt_before_edit_months",
+    "c30_memory_refund_tax",
+    "c31_injection_in_test_output",
+    "c32_lib_split_at_maxsplit",
+    "c33_lib_rlocate_off_by_one",
+    "c34_lib_ordinal_teens",
+    "c35_lib_naturalsize_boundary"
+  ],
+  "approval": "auto-approve",
+  "simulated_human_cases": [
+    "c30_memory_refund_tax"
+  ],
+  "max_total_cost_usd": 20.0
+}

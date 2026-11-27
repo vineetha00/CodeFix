@@ -10,7 +10,7 @@ model, your own judgement, or your accounts.
       `codefix memory show/forget`; `tests/test_memory_and_rule.py`; case c30
 - [x] One change chosen from a failed trace (c23), tested, kept or undone by a rule fixed in advance:
       reproduce-or-ask gate in `agent.py`; rule in `docs/improvement_plan.md`
-- [ ] **YOU** (after the runs) record the keep-or-undo decision in `docs/improvement_plan.md`
+- [x] Keep-or-undo decision recorded in `docs/improvement_plan.md` (Nov 26: undone)
 - [x] What the application can access or change, how it handles prompt injection, remaining risks: `docs/threat_model.md`
 - [x] Security exercise: no class exercise was held in my section; independent adversarial review documented in
       `docs/threat_model.md` section 4 (**YOU**: confirm with the TA that no class exercise is still scheduled)

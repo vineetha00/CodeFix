@@ -1,0 +1,28 @@
+{
+  "run_id": "c33_lib_rlocate_off_by_one_t3",
+  "system": "baseline",
+  "issue": "list(more_itertools.rlocate([0, 1, 1, 0, 1, 0, 0])) returns [5, 3, 2]; the documented answer is [4, 2, 1].",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c33_lib_rlocate_off_by_one",
+  "status": "fixed",
+  "summary": "Fix off-by-one in rlocate: map reversed index i to len_iter - 1 - i.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "more_itertools/more.py",
+      "old": "return (len_iter - i for i in locate(reversed(iterable), pred))",
+      "new": "return (len_iter - 1 - i for i in locate(reversed(iterable), pred))"
+    }
+  ],
+  "input_tokens": 178914,
+  "output_tokens": 424,
+  "cost_usd": 0.362068,
+  "elapsed_s": 3.915,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

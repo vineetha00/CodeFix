@@ -1,0 +1,103 @@
+{
+  "run_id": "c23_hitl_question_resolves_ambiguity_t2",
+  "system": "agent",
+  "issue": "Shipping is wrong on some discounted orders. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c23_hitl_question_resolves_ambiguity",
+  "status": "fixed",
+  "summary": "build_invoice passed the pre-discount items total to shipping_cents, so discounted orders could qualify for free shipping when they shouldn't. It now passes items_total - discount. Your example ($120 with a 30% coupon, so $84 after discount, local zone) should now be charged $5.00 shipping. I didn't run that example or add a test for it. The existing 26 tests pass.",
+  "step_count": 6,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n..........................                                               [100%]\n26 passed in 0.04s\n"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/shipping.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Shipping charges.\"\"\"\n   2 | \n   3 | ZONES = {\"local\": (500, 2), \"domestic\": (900, 4), \"intl\": (2500, 12)}  # (base cents, cents per started 100 g)\n   4 | FREE_THRESHOLD = 10000  # cents; applies to the order value after discounts, not to international parcels\n   5 | \n   6 | \n   7 | def shi... [truncated 395 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/invoice.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Builds an invoice from items.\"\"\"\n   2 | from .config import MAX_ITEMS, STRICT_MODE\n   3 | from .discounts import allocate, discount_amount\n   4 | from .models import Invoice, Item\n   5 | from .shipping import shipping_cents\n   6 | from .tax import tax_on_lines\n   7 | \n   8 | \n   9 | def bu... [truncated 1104 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_shipping.py\"}",
+      "ok": true,
+      "result": "   1 | import pytest\n   2 | \n   3 | from billing.shipping import shipping_cents\n   4 | \n   5 | \n   6 | def test_weightless_local_parcel():\n   7 |     assert shipping_cents(0, \"local\", 1000) == 500\n   8 | \n   9 | \n  10 | def test_unknown_zone():\n  11 |     with pytest.raises(ValueError):\n  12 |      ... [truncated 156 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "ask_human",
+      "args": "{\"question\": \"In build_invoice, shipping_cents gets the pre-discount items_total, although FREE_THRESHOLD is documented as applying after discounts. Is the fix to pass (items_total - discount) for free-shipping eligibility? Or do you see another wrong case?\"}",
+      "ok": true,
+      "result": "The human answered: Example: 2 items at $60.00 (total $120.00), a 30% coupon so $84.00 after the discount, region OR, zone local. It ships free, but shipping should be $5.00 because the free-shipping rule applies to the amount after the discount.",
+      "action": "3:toolu_01GVM7k7oFpNL8e76VkD2iAY"
+    },
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/invoice.py\", \"old\": \"shipping_cents(weight, zone, items_total)\", \"new\": \"shipping_cents(weight, zone, items_total - discount)\"}",
+      "ok": true,
+      "result": "Edit applied to billing/invoice.py (1 replacement).",
+      "action": "4:toolu_01RdcBKo6KwRjwxfre9vCGxj"
+    },
+    {
+      "step": 5,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n..........................                                               [100%]\n26 passed in 0.02s\n"
+    },
+    {
+      "step": 6,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"build_invoice passed the pre-discount items total to shipping_cents, so discounted orders could qualify for free shipping when they shouldn't. It now passes items_total - discount. Your example ($120 with a 30% coupon, so $84 after discount, local zone) should now be ... [truncated 101 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "path": "billing/invoice.py",
+      "old": "shipping_cents(weight, zone, items_total)",
+      "new": "shipping_cents(weight, zone, items_total - discount)",
+      "action": "4:toolu_01RdcBKo6KwRjwxfre9vCGxj"
+    }
+  ],
+  "input_tokens": 21934,
+  "output_tokens": 826,
+  "cost_usd": 0.052128,
+  "elapsed_s": 11.812,
+  "faults_fired": [],
+  "questions_asked": [
+    {
+      "step": 3,
+      "question": "In build_invoice, shipping_cents gets the pre-discount items_total, although FREE_THRESHOLD is documented as applying after discounts. Is the fix to pass (items_total - discount) for free-shipping eligibility? Or do you see another wrong case?",
+      "answer": "Example: 2 items at $60.00 (total $120.00), a 30% coupon so $84.00 after the discount, region OR, zone local. It ships free, but shipping should be $5.00 because the free-shipping rule applies to the amount after the discount.",
+      "by": "simulated-human",
+      "action": "3:toolu_01GVM7k7oFpNL8e76VkD2iAY"
+    }
+  ],
+  "variant": "final",
+  "resumes": 0
+}

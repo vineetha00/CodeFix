@@ -65,7 +65,8 @@ A human is available during this run, and you have an extra tool, ask_human:
   same edit again.
 """
 
-# The change chosen from the first version's failed c23 trace (docs/improvement_plan.md). Final variant only.
+# The change chosen from the first version's failed c23 trace (docs/improvement_plan.md). Tested, then undone by the
+# keep-or-undo rule; only used when Settings.reproduce_rule is on (evaluation system `final_rule`).
 REPRODUCE_RULE = """
 Before your FIRST edit you must have evidence of the bug: either a run_tests result in which a test fails, or an
 answer from the human (ask_human) that tells you what is wrong. A report you cannot reproduce is not a reason to
@@ -158,6 +159,7 @@ class Agent:
         self.interrupts_fired: list[str] = []
         self.interrupter = Interrupter(interrupt_specs or [], self.interrupts_fired)
         self.final = settings.variant == "final"
+        self.rule = self.final and settings.reproduce_rule  # tested and undone; off by default
         self.memory = memory if self.final else None
         self.run_info = run_info or {}
         self.repro_seen = False  # a run_tests result with failing tests has been seen in this run
@@ -171,7 +173,7 @@ class Agent:
 
     def _build_prompt(self) -> str:
         prompt = SYSTEM_PROMPT + (HUMAN_ADDENDUM if self.responder else "")
-        if self.final:
+        if self.rule:
             prompt += REPRODUCE_RULE
         notes = self.memory.notes() if self.memory else []
         if notes:
@@ -426,7 +428,7 @@ class Agent:
                 return text, True
             retry_unwritten = True  # the write never happened: run it once now, under the recorded approval
 
-        if self.final and not (self.repro_seen or self.state.questions_asked):
+        if self.rule and not (self.repro_seen or self.state.questions_asked):
             return self._fail(
                 step, name, args,
                 "Refused before review: no evidence of the bug yet. Run run_tests and see a failing test, or ask the "

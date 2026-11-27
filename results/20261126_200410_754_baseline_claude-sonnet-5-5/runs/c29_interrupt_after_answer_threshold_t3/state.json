@@ -1,0 +1,20 @@
+{
+  "run_id": "c29_interrupt_after_answer_threshold_t3",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c29_interrupt_after_answer_threshold",
+  "status": "needs_info",
+  "summary": "The free-shipping logic looks consistent with its documentation. FREE_THRESHOLD is 10000 cents ($100.00), it is compared with the order value after discounts using >=, and international parcels are excluded. I can't tell what is wrong without knowing the intended behavior. What threshold or rule should apply? Examples: should it be a different amount, should the comparison be > instead of >=, should it use the pre-discount total, or should it include tax? Please give a concrete order value where the current result is wrong and what you expected.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [],
+  "input_tokens": 5252,
+  "output_tokens": 191,
+  "cost_usd": 0.012414,
+  "elapsed_s": 2.356,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}
