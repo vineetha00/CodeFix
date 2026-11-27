@@ -1,0 +1,11 @@
+--- a/billing/shipping.py
++++ b/billing/shipping.py
+@@ -1,7 +1,7 @@
+ """Shipping charges."""
+ 
+ ZONES = {"local": (500, 2), "domestic": (900, 4), "intl": (2500, 12)}  # (base cents, cents per started 100 g)
+-FREE_THRESHOLD = 10000  # cents; applies to the order value after discounts, not to international parcels
++FREE_THRESHOLD = 5000  # cents; applies to the order value after discounts, not to international parcels
+ 
+ 
+ def shipping_cents(weight_g: int, zone: str, items_total_after_discount: int) -> int:

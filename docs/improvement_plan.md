@@ -95,5 +95,10 @@ cannot tell you what is wrong", which plausibly pushed it to give up after the u
 obviously noise. Because the rule was written before any run, the change is undone rather than the rule bent:
 `Settings.reproduce_rule` now defaults to off; the default `final` system keeps resume and memory only, and the
 rule is kept as the evaluation system `final_rule` so both results can be reproduced. Next: re-run `final` (rule
-off) on dev and hitl, then freeze and run the held-out cases. Re-run result: _to be filled in._
+off) on dev and hitl, then freeze and run the held-out cases. Re-run result (Nov 26, `final` with the rule off;
+`results/20261126_203314_comparison_dev.md`, `results/20261126_203647_comparison_hitl.md`): dev 69/69 trials,
+hitl 18/21. The only failures are c23 (0/3, the case the rule fixed, now failing again exactly as in v1), and
+human_denial is back to 6/6. Comparable cases: 75/78 trials, the same as v1, at $0.0368 per success (v1: $0.0371). The rule-on
+runs are kept as `results/*_final_rule_*` (their summaries say `final`, because they ran before the rule was
+switched off). The change is now frozen; held-out cases are run next.
 

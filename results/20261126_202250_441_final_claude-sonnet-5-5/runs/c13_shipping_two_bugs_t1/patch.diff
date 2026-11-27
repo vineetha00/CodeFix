@@ -1,0 +1,19 @@
+--- a/billing/invoice.py
++++ b/billing/invoice.py
+@@ -22,5 +22,5 @@
+     after = [s - d for s, d in zip(subtotals, shares)]
+     tax = tax_on_lines([(a, it.taxable) for a, it in zip(after, items)], region)
+     weight = sum(it.weight_g * it.qty for it in items)
+-    ship = shipping_cents(weight, zone, items_total)
++    ship = shipping_cents(weight, zone, items_total - discount)
+     return Invoice(items_total=items_total, discount_cents=discount, tax_cents=tax, shipping_cents=ship)
+
+--- a/billing/shipping.py
++++ b/billing/shipping.py
+@@ -10,5 +10,5 @@
+     if items_total_after_discount >= FREE_THRESHOLD and zone != "intl":
+         return 0
+     base, per_100g = ZONES[zone]
+-    units = weight_g // 100
++    units = (weight_g + 99) // 100
+     return base + units * per_100g

@@ -1,0 +1,66 @@
+{
+  "run_id": "c14_months_sort_wrongly_t1",
+  "system": "agent",
+  "issue": "The monthly revenue report puts October before February. Months should be in calendar order.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c14_months_sort_wrongly",
+  "status": "fixed",
+  "summary": "In billing/report.py, month_key produced unpadded months (\"2024-10\" vs \"2024-2\"), so the string sort put October before February. I changed it to zero-pad the month (`{d.month:02d}`). All 27 tests pass.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"month|sorted|sort\"}",
+      "ok": true,
+      "result": "billing/discounts.py:28: order = sorted(range(len(subtotals)), key=lambda i: (-(raw[i] % total), i))\nbilling/report.py:6: def month_key(d: date) -> str:\nbilling/report.py:7: return f\"{d.year:04d}-{d.month}\"\nbilling/report.py:10: def revenue_by_month(rows: list[tuple[date, int]]) -> dict[str, int]:\nb... [truncated 685 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/report.py\", \"old\": \"{d.year:04d}-{d.month}\\\"\", \"new\": \"{d.year:04d}-{d.month:02d}\\\"\"}",
+      "ok": true,
+      "result": "Edit applied to billing/report.py (1 replacement).",
+      "action": "2:toolu_01K55ndEvj1zqM6QRbEtsCww"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In billing/report.py, month_key produced unpadded months (\\\"2024-10\\\" vs \\\"2024-2\\\"), so the string sort put October before February. I changed it to zero-pad the month (`{d.month:02d}`). All 27 tests pass.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 2,
+      "tool": "apply_edit",
+      "path": "billing/report.py",
+      "old": "{d.year:04d}-{d.month}\"",
+      "new": "{d.year:04d}-{d.month:02d}\"",
+      "action": "2:toolu_01K55ndEvj1zqM6QRbEtsCww"
+    }
+  ],
+  "input_tokens": 9734,
+  "output_tokens": 410,
+  "cost_usd": 0.023568000000000002,
+  "elapsed_s": 5.917,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

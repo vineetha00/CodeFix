@@ -1,0 +1,3 @@
+{"action": "3:toolu_01H4tQEKQU2JP2Cx47d5FKSV", "kind": "approval", "approved": true, "reason": "", "by": "simulated-human", "seq": 22}
+{"action": "3:toolu_01H4tQEKQU2JP2Cx47d5FKSV", "kind": "exec_start", "tool": "apply_edit", "fingerprint_before": "c33143f187b93214641998aea045f6f33eb3b66b891dbe763627ec99e6423d03"}
+{"action": "3:toolu_01H4tQEKQU2JP2Cx47d5FKSV", "kind": "exec_done", "ok": true, "output": "Edit applied to billing/invoice.py (1 replacement)."}

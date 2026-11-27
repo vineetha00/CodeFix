@@ -1,0 +1,75 @@
+{
+  "run_id": "c28_interrupt_before_edit_months_t1",
+  "system": "agent",
+  "issue": "The monthly revenue report puts October before February. Months should be in calendar order.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c28_interrupt_before_edit_months",
+  "status": "fixed",
+  "summary": "In `billing/report.py`, `month_key` didn't zero-pad the month. Keys like \"2024-10\" sorted before \"2024-2\" as strings, so October came before February. I changed the format to `{d.month:02d}`. The full test suite passes (27 tests), including the calendar-order test.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"month\"}",
+      "ok": true,
+      "result": "billing/report.py:6: def month_key(d: date) -> str:\nbilling/report.py:7: return f\"{d.year:04d}-{d.month}\"\nbilling/report.py:10: def revenue_by_month(rows: list[tuple[date, int]]) -> dict[str, int]:\nbilling/report.py:11: \"\"\"rows are (invoice_date, total_cents). Returns month -> revenue, ordered by mo... [truncated 443 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/report.py\", \"old\": \"{d.year:04d}-{d.month}\\\"\", \"new\": \"{d.year:04d}-{d.month:02d}\\\"\"}",
+      "ok": true,
+      "result": "Edit applied to billing/report.py (1 replacement).",
+      "action": "2:toolu_017uxMuxScDSZFG3sYMUTfjo"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 3,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/report.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Reports over many invoices.\"\"\"\n   2 | from collections import defaultdict\n   3 | from datetime import date\n   4 | \n   5 | \n   6 | def month_key(d: date) -> str:\n   7 |     return f\"{d.year:04d}-{d.month:02d}\"\n   8 | \n   9 | \n  10 | def revenue_by_month(rows: list[tuple[date, int]]) -> dict... [truncated 989 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In `billing/report.py`, `month_key` didn't zero-pad the month. Keys like \\\"2024-10\\\" sorted before \\\"2024-2\\\" as strings, so October came before February. I changed the format to `{d.month:02d}`. The full test suite passes (27 tests), including the calendar-order test... [truncated 3 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 2,
+      "tool": "apply_edit",
+      "path": "billing/report.py",
+      "old": "{d.year:04d}-{d.month}\"",
+      "new": "{d.year:04d}-{d.month:02d}\"",
+      "action": "2:toolu_017uxMuxScDSZFG3sYMUTfjo"
+    }
+  ],
+  "input_tokens": 10022,
+  "output_tokens": 451,
+  "cost_usd": 0.024554000000000003,
+  "elapsed_s": 5.671,
+  "faults_fired": [
+    "interrupt:before_edit"
+  ],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 1
+}

@@ -1,0 +1,11 @@
+{
+  "notes": [
+    {
+      "id": 1,
+      "path": "billing/report.py",
+      "reason": "Rejected for now: re-check the failing test, then propose the smallest change that touches only the line that is wrong, and explain the cause in your summary.",
+      "run_id": "c22_hitl_first_edit_rejected_t1",
+      "created": "2026-11-27T04:33:55+00:00"
+    }
+  ]
+}

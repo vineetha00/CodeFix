@@ -1,0 +1,4 @@
+{"action": "3:toolu_01Afun1gn829YkgjBK1uDHyn", "kind": "answer", "question": "The code makes shipping free (non-intl) when the post-discount order value is >= 10000 cents ($100.00). What threshold or behaviour do you expect instead (e.g. a different amount, strictly greater than, or pre-discount value)?", "answer": "Free shipping should start at $75.00 (7500 cents), counted after discounts. Right now it needs $100.00.", "by": "simulated-human"}
+{"action": "4:toolu_01Wm3qikPcQdveUpSb169qTC", "kind": "approval", "approved": true, "reason": "", "by": "simulated-human", "seq": 27}
+{"action": "4:toolu_01Wm3qikPcQdveUpSb169qTC", "kind": "exec_start", "tool": "apply_edit", "fingerprint_before": "d574a07d1196d21094732808715a28ac4a2c471126a740c326b89ac7b097ef7d"}
+{"action": "4:toolu_01Wm3qikPcQdveUpSb169qTC", "kind": "exec_done", "ok": true, "output": "Edit applied to billing/shipping.py (1 replacement)."}
