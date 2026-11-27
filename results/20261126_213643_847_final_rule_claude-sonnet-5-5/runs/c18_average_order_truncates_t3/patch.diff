@@ -1,0 +1,9 @@
+--- a/billing/report.py
++++ b/billing/report.py
+@@ -28,4 +28,5 @@
+     """Mean order value in cents, rounded half up. 0 when there are no orders."""
+     if not totals:
+         return 0
+-    return sum(totals) // len(totals)
++    n = len(totals)
++    return (sum(totals) * 2 + n) // (n * 2)

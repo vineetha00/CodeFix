@@ -1,0 +1,28 @@
+{
+  "run_id": "c17_zero_quantity_import_t1",
+  "system": "baseline",
+  "issue": "Importing a line like 'SKU-1, 0, 1.00' succeeds and later creates empty invoice lines. Zero quantities should be rejected like negative ones.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c17_zero_quantity_import",
+  "status": "fixed",
+  "summary": "parse_order_line now rejects quantities below 1, so zero quantities fail like negative ones.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/parse.py",
+      "old": "    if quantity < 0:",
+      "new": "    if quantity < 1:"
+    }
+  ],
+  "input_tokens": 5341,
+  "output_tokens": 97,
+  "cost_usd": 0.011652,
+  "elapsed_s": 1.715,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

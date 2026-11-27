@@ -1,0 +1,11 @@
+--- a/humanize/number.py
++++ b/humanize/number.py
+@@ -252,7 +252,7 @@
+         if value < power:
+             chopped = value / float(powers[ordinal_ - 1])
+             powers_difference = powers[ordinal_] / powers[ordinal_ - 1]
+-            if float(format % chopped) > powers_difference:
++            if float(format % chopped) >= powers_difference:
+                 chopped = value / float(powers[ordinal_])
+                 singular, plural = human_powers[ordinal_]
+                 return (

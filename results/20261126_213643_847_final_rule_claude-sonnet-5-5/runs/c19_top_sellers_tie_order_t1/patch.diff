@@ -1,0 +1,11 @@
+--- a/billing/report.py
++++ b/billing/report.py
+@@ -20,7 +20,7 @@
+     totals: dict[str, int] = defaultdict(int)
+     for sku, qty in sales:
+         totals[sku] += qty
+-    ranked = sorted(totals.items(), key=lambda kv: -kv[1])
++    ranked = sorted(totals.items(), key=lambda kv: (-kv[1], kv[0]))
+     return ranked[:n]
+ 
+ 

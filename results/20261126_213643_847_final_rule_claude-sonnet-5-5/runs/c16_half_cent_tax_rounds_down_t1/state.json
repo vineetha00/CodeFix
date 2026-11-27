@@ -1,0 +1,87 @@
+{
+  "run_id": "c16_half_cent_tax_rounds_down_t1",
+  "system": "agent",
+  "issue": "An 8 cent taxable line in TX (6.25%) gets 0 cents of tax. 6.25% of 8 cents is exactly half a cent and we round half up, so it should be 1 cent.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c16_half_cent_tax_rounds_down",
+  "status": "fixed",
+  "summary": "Fixed the half-cent rounding in `percent_of` in `billing/money.py`. The old formula added 9999 before the floor division, which is wrong for exact halves, so 8 cents at 6.25% gave 0 cents. It now adds 10000, which gives round-half-up: 8 cents in TX gets 1 cent of tax. The full test suite passes (27 tests), including the previously failing `test_half_a_cent_rounds_up`.\n\n`percent_of` is also used for discounts in `billing/discounts.py`, so exact-half discount amounts now round up too.",
+  "step_count": 6,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n..........................F                                              [100%]\n=================================== FAILURES ===================================\n__________________________ test_half_a_cent_rounds_up __________________________\ntests/test_tax.py:16: in test_half_a_cent_rou... [truncated 330 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/tax.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Sales tax.\"\"\"\n   2 | from .money import percent_of\n   3 | \n   4 | RATES_BP = {\"CA\": 725, \"NY\": 400, \"OR\": 0, \"TX\": 625}\n   5 | \n   6 | \n   7 | def tax_on_lines(lines: list[tuple[int, bool]], region: str) -> int:\n   8 |     \"\"\"lines are (amount_after_discount_in_cents, taxable). Each taxabl... [truncated 265 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/money.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Integer-cent money helpers.\"\"\"\n   2 | from decimal import ROUND_HALF_UP, Decimal\n   3 | \n   4 | \n   5 | def to_cents(amount: str) -> int:\n   6 |     \"\"\"Parse a decimal string like '12.345' into cents, rounding half up.\"\"\"\n   7 |     return int((Decimal(amount) * 100).quantize(Decimal(\"1\"),... [truncated 830 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"percent_of\"}",
+      "ok": true,
+      "result": "billing/discounts.py:2: from .money import percent_of\nbilling/discounts.py:8: amount = percent_of(items_total, value)\nbilling/money.py:24: def percent_of(cents: int, basis_points: int) -> int:\nbilling/tax.py:2: from .money import percent_of\nbilling/tax.py:12: return sum(percent_of(amount, rate) for ... [truncated 249 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/money.py\", \"old\": \"* 2 + 9999) // 20000\", \"new\": \"* 2 + 10000) // 20000\"}",
+      "ok": true,
+      "result": "Edit applied to billing/money.py (1 replacement).",
+      "action": "4:toolu_01BHeeW6LnLik234izUi8hpL"
+    },
+    {
+      "step": 5,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 6,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"Fixed the half-cent rounding in `percent_of` in `billing/money.py`. The old formula added 9999 before the floor division, which is wrong for exact halves, so 8 cents at 6.25% gave 0 cents. It now adds 10000, which gives round-half-up: 8 cents in TX gets 1 cent of tax.... [truncated 223 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "path": "billing/money.py",
+      "old": "* 2 + 9999) // 20000",
+      "new": "* 2 + 10000) // 20000",
+      "action": "4:toolu_01BHeeW6LnLik234izUi8hpL"
+    }
+  ],
+  "input_tokens": 19296,
+  "output_tokens": 836,
+  "cost_usd": 0.04695200000000001,
+  "elapsed_s": 10.999,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

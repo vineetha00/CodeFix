@@ -1,0 +1,28 @@
+{
+  "run_id": "c16_half_cent_tax_rounds_down_t1",
+  "system": "baseline",
+  "issue": "An 8 cent taxable line in TX (6.25%) gets 0 cents of tax. 6.25% of 8 cents is exactly half a cent and we round half up, so it should be 1 cent.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c16_half_cent_tax_rounds_down",
+  "status": "fixed",
+  "summary": "percent_of added 9999 instead of 10000 before the floor division, so an exact half cent (e.g. 8 * 625 bp = 0.5 cents) fell just under the rounding threshold and rounded down. Changed it to (cents*bp*2 + 10000)//20000, which rounds half up correctly.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/money.py",
+      "old": "return (cents * basis_points * 2 + 9999) // 20000",
+      "new": "return (cents * basis_points * 2 + 10000) // 20000"
+    }
+  ],
+  "input_tokens": 5338,
+  "output_tokens": 412,
+  "cost_usd": 0.014796,
+  "elapsed_s": 3.584,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

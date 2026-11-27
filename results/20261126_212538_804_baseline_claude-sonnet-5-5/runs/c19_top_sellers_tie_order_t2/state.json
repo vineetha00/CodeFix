@@ -1,0 +1,28 @@
+{
+  "run_id": "c19_top_sellers_tie_order_t2",
+  "system": "baseline",
+  "issue": "top_skus() lists tied products in the order they were first sold. Ties should be ordered alphabetically by sku: [('b', 2), ('a', 2), ('c', 1)] with n=2 should give a then b.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c19_top_sellers_tie_order",
+  "status": "fixed",
+  "summary": "top_skus now sorts by descending quantity and then by sku alphabetically, so ties are no longer left in first-sold order.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/report.py",
+      "old": "key=lambda kv: -kv[1])",
+      "new": "key=lambda kv: (-kv[1], kv[0]))"
+    }
+  ],
+  "input_tokens": 5361,
+  "output_tokens": 122,
+  "cost_usd": 0.011942,
+  "elapsed_s": 1.194,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

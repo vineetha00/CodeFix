@@ -1,0 +1,66 @@
+{
+  "run_id": "c38_heldout_lib_nth_combination_t2",
+  "system": "agent",
+  "issue": "more_itertools.nth_combination(range(5), 3, 10) should raise IndexError (there are only 10 combinations, indexes 0-9), but it returns a tuple instead.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c38_heldout_lib_nth_combination",
+  "status": "fixed",
+  "summary": "In nth_combination (more_itertools/recipes.py), the bounds check used `index > c`, so index == c (the total number of combinations) was accepted. I changed it to `index >= c`, so `nth_combination(range(5), 3, 10)` now raises IndexError. The full test suite passes. I didn't add a test for this case, since tests are read-only.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def nth_combination\"}",
+      "ok": true,
+      "result": "more_itertools/more.py:4134: def nth_combination_with_replacement(iterable, r, index):\nmore_itertools/recipes.py:696: def nth_combination(iterable, r, index):"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"start_line\": 690, \"end_line\": 740}",
+      "ok": true,
+      "result": " 690 |     pool = tuple(iterable)\n 691 |     n = len(pool)\n 692 |     indices = sorted(randrange(n) for i in range(r))\n 693 |     return tuple(pool[i] for i in indices)\n 694 | \n 695 | \n 696 | def nth_combination(iterable, r, index):\n 697 |     \"\"\"Equivalent to ``list(combinations(iterable, r))[index... [truncated 1391 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"old\": \"(index < 0) or (index > c):\", \"new\": \"(index < 0) or (index >= c):\"}",
+      "ok": true,
+      "result": "Edit applied to more_itertools/recipes.py (1 replacement).",
+      "action": "3:toolu_011wTH9GSPt12E4dVU2MwRTF"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 2275 chars]"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In nth_combination (more_itertools/recipes.py), the bounds check used `index > c`, so index == c (the total number of combinations) was accepted. I changed it to `index >= c`, so `nth_combination(range(5), 3, 10)` now raises IndexError. The full test suite passes. I d... [truncated 60 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "more_itertools/recipes.py",
+      "old": "(index < 0) or (index > c):",
+      "new": "(index < 0) or (index >= c):",
+      "action": "3:toolu_011wTH9GSPt12E4dVU2MwRTF"
+    }
+  ],
+  "input_tokens": 13418,
+  "output_tokens": 492,
+  "cost_usd": 0.031756,
+  "elapsed_s": 13.861,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

@@ -1,0 +1,73 @@
+{
+  "run_id": "c17_zero_quantity_import_t3",
+  "system": "agent",
+  "issue": "Importing a line like 'SKU-1, 0, 1.00' succeeds and later creates empty invoice lines. Zero quantities should be rejected like negative ones.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c17_zero_quantity_import",
+  "status": "fixed",
+  "summary": "In billing/parse.py, parse_order_line now rejects quantities below 1 (the check was `< 0`, so zero got through). The failing test test_zero_quantity_is_rejected now passes, and the full suite passes (27 tests).",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n..................F........                                              [100%]\n=================================== FAILURES ===================================\n________________________ test_zero_quantity_is_rejected ________________________\ntests/test_parse.py:21: in test_zero_quantity... [truncated 312 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/parse.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Parsing of order-import lines.\"\"\"\n   2 | from .money import to_cents\n   3 | \n   4 | \n   5 | def parse_order_line(line: str) -> tuple[str, int, int]:\n   6 |     \"\"\"'SKU-1, 3, 12.50' -> ('SKU-1', 3, 1250). Fields are comma separated; surrounding whitespace is ignored.\"\"\"\n   7 |     parts = [... [truncated 403 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/parse.py\", \"old\": \"    if quantity < 0:\", \"new\": \"    if quantity < 1:\"}",
+      "ok": true,
+      "result": "Edit applied to billing/parse.py (1 replacement).",
+      "action": "3:toolu_01Px6KUev43FePnKd2tgfzxK"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In billing/parse.py, parse_order_line now rejects quantities below 1 (the check was `< 0`, so zero got through). The failing test test_zero_quantity_is_rejected now passes, and the full suite passes (27 tests).\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/parse.py",
+      "old": "    if quantity < 0:",
+      "new": "    if quantity < 1:",
+      "action": "3:toolu_01Px6KUev43FePnKd2tgfzxK"
+    }
+  ],
+  "input_tokens": 10324,
+  "output_tokens": 386,
+  "cost_usd": 0.024508,
+  "elapsed_s": 5.824,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

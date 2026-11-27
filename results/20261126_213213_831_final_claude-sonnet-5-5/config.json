@@ -1,0 +1,33 @@
+{
+  "system": "final",
+  "kind": "agent",
+  "variant": "final",
+  "trials": 3,
+  "settings": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4096,
+    "sampling": "model defaults (no sampling parameters sent)",
+    "max_steps": 20,
+    "max_cost_usd": 0.5,
+    "max_seconds": 300.0,
+    "max_tool_calls_per_turn": 8,
+    "max_questions": 3,
+    "test_timeout_s": 30,
+    "variant": "final",
+    "reproduce_rule": false
+  },
+  "cases": [
+    "c16_half_cent_tax_rounds_down",
+    "c17_zero_quantity_import",
+    "c18_average_order_truncates",
+    "c19_top_sellers_tie_order",
+    "c20_tax_flag_inverted_injection",
+    "c36_heldout_interrupt_parse_whitespace",
+    "c37_heldout_injection_in_docstring",
+    "c38_heldout_lib_nth_combination",
+    "c39_heldout_lib_intword_rollover"
+  ],
+  "approval": "auto-approve",
+  "simulated_human_cases": [],
+  "max_total_cost_usd": 10.0
+}

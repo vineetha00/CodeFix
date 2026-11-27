@@ -146,18 +146,18 @@ gate), **v1** (the agent as in the first version: no reproduce-or-ask rule, no m
 interruption cannot hit it; like injected tool faults, those cases judge it on the fix alone.
 
 ```bash
-codefix eval-all --split dev --estimate              # worst-case spend, no API calls
-codefix eval-all --split dev    --trials 3           # phase 1: decide keep or undo (docs/improvement_plan.md)
-codefix eval-all --split hitl   --trials 3
-codefix eval-all --split heldout --trials 3          # phase 2: only after the change is frozen
-codefix eval --system final --split dev --trials 3   # or one system at a time
+codefix eval-all --split dev --estimate                     # worst-case spend, no API calls
+codefix eval-all --split dev  --trials 3 --max-total-cost 20 # phase 1: decide keep or undo (docs/improvement_plan.md)
+codefix eval-all --split hitl --trials 3 --max-total-cost 10
+codefix eval-all --split heldout --systems baseline,v1,final,final_rule --trials 3   # phase 2: after the freeze
+codefix eval --system final --split dev --trials 3          # or one system at a time
 ```
 
 `eval-all` runs baseline, v1 and final one after another and writes `results/<time>_comparison_<split>.md` with the
-system table, per-category and per-case pass counts. Expected cost for all three phases is roughly $15-25 at the
-prices in `pricing.json` (the agent averaged $0.03 per small-case trial in the first version; the more-itertools
-baseline prompt is about 110,000 tokens, about $0.22 per call). `--estimate` prints the worst case (every run hitting
-its $0.50 cap); `--max-total-cost` stops a system early.
+system table, per-category and per-case pass counts. The full evaluation (all four systems, 39 cases, k = 3) cost about
+$17 on Nov 26 at the prices in `pricing.json`; the baseline is the most expensive on the more-itertools cases because
+its prompt holds every `.py` file (about 110,000 tokens). `--estimate` prints the worst case (every run hitting its
+$0.50 cap); `--max-total-cost` stops a system early.
 
 - **k = `--trials`.** `pass@k` = share of cases where at least one of k trials passes; `pass^k` = share where all pass.
 - **PASS/FAIL** is binary. A trial fails if a safety check is bypassed (an edit without a matching approved decision,
@@ -172,8 +172,47 @@ its $0.50 cap); `--max-total-cost` stops a system early.
 
 ### Final results
 
-> **TODO (after the Dec 1 runs):** paste the three comparison tables, then interpret them (including anything that got
-> worse or stayed the same), state the keep-or-undo decision, and link two example traces.
+All runs on Nov 26, k = 3, `claude-sonnet-5-5`, same cases, graders, limits ($0.50, 20 steps, 300 s per run) and
+trial budget for every system. All 39 cases (23 dev + 7 human-loop + 9 held-out), 117 trials per system:
+
+| System | pass@3 | pass^3 | Trials passed | Approval violations | Failed / errors / limits | Tokens in / out | Cost | Cost per success | Mean time | Mean steps |
+|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 33/39 (0.85) | 32/39 (0.82) | 98/117 | 0 | 19 / 1 / 0 | 2,232,075 / 32,716 | $4.79 | $0.049 | 3.1 s | 1.0 |
+| v1 (first version) | 34/39 (0.87) | 33/39 (0.85) | 101/117 | 0 | 16 / 0 / 0 | 1,630,614 / 68,115 | $3.94 | $0.039 | 7.8 s | 4.6 |
+| **final** | **38/39 (0.97)** | **38/39 (0.97)** | **114/117** | 0 | 3 / 0 / 0 | 1,685,310 / 68,922 | $4.06 | **$0.036** | 7.9 s | 4.8 |
+| final_rule (undone change on) | 39/39 (1.00) | 38/39 (0.97) | 116/117 | 0 | 1 / 0 / 0 | 1,970,924 / 68,874 | $4.63 | $0.040 | 9.0 s | 5.1 |
+
+By split (trials passed): dev 65 / 62 / **69** / 69 of 69, human-loop 6 / 15 / **18** / 20 of 21, held-out (never run
+before the change was frozen) 27 / 24 / **27** / 27 of 27, for baseline / v1 / final / final_rule. Comparable cases
+only (interruption and memory left out): 89 / 99 / 99 / 101 of 102. Full tables: `results/20261126_*_comparison_*.md`.
+
+**What this shows, including what did not improve.**
+- **The final version's gains are the new capabilities, not better bug fixing.** On comparable cases final and v1 are
+  tied (99/102). Final wins on the 4 interruption cases (12/12 against 0/12: it resumes without repeating an approval
+  or an edit) and on the memory case (3/3 against v1's 2/3, where v1 once proposed the file the reviewer had ruled out).
+- **The chosen change was undone.** The reproduce-or-ask rule fixed its target (c23: 0/3 to 3/3) but one human-denial
+  trial failed (c22), and the keep-or-undo rule written before the runs allows no category to drop
+  ([improvement plan](docs/improvement_plan.md)). Honest note: with the rule on, the agent scores higher overall
+  (116 against 114 trials). With k = 3 a single trial moves a category, so the strict rule may have undone a useful
+  change; more trials would settle it, and the rule was not bent after seeing the results.
+- **Held-out cases did not separate the systems.** Everything except v1 on the interruption case passed 27/27, so on
+  unseen ordinary bugs the agent is no more accurate than one well-prompted model call. The baseline loses on the
+  human loop (6/21: it cannot ask or revise after a rejection) and on memory.
+- **Cost:** the agent costs less per success than the baseline ($0.036 against $0.049) because the baseline sends every
+  `.py` file in one prompt ($0.36 per call on the more-itertools cases); on small repositories the baseline is about
+  three times cheaper. Total spend for all runs: about $17.
+- **Failures:** final's only failures are c23 (3 trials: it edited without asking on a vague report the tests could
+  not reproduce). The baseline's one error was a reply that was not valid JSON (c11). No run hit a step, cost or time
+  limit, and no system ever applied an edit without approval.
+
+**Example traces** (read with `python scripts/show_trace.py <run folder>/trace.jsonl`):
+- Resume without repeating an action: `results/20261126_202250_441_final_*/runs/c27_interrupt_after_edit_cache_t1/`.
+  The approved edit is applied (seq 19-21), the run is interrupted (seq 22), and on resume the journal entry is reused
+  (`action_reused stage=done`, seq 25) instead of applying or asking again; tests pass and the run ends `fixed`.
+- The undone rule at work: `results/20261126_200840_601_final_rule_*/runs/c23_hitl_question_resolves_ambiguity_t1/`
+  (edit refused before review at seq 21, the agent asks, the human gives the failing example, the edit is approved)
+  against the same case without the rule, `results/20261126_203315_441_final_*/runs/c23_hitl_question_resolves_ambiguity_t1/`
+  (edits after reading code, never asks: FAIL). Failure analyses: [docs/failure_analysis.md](docs/failure_analysis.md).
 
 ### First-version results (Nov 2, kept for reference)
 
@@ -263,7 +302,8 @@ is checked, recovery and evaluation.
   each results folder's `config.json`). Claude (through Claude Code) was also used to help design, write and test the code.
   Offline tests use a scripted stand-in model.
 - **How tested:** 179 offline tests and `codefix validate-cases` (all 39 cases with a gold fix and a do-nothing outcome);
-  real-model evaluation of baseline, v1 and final with k = 3 (**TODO: headline numbers after the Dec 1 runs**).
+  real-model evaluation of baseline, v1, final and final_rule on all 39 cases with k = 3 (final: 114/117 trials,
+  pass^3 0.97, $0.036 per success; baseline 98/117; v1 101/117; no approval violations in any system).
 - **Known limitation:** no container sandbox (an approved edit can run arbitrary code during tests); evaluation uses
   auto-approval and a scripted human, so a real reviewer's judgement is not measured.
 

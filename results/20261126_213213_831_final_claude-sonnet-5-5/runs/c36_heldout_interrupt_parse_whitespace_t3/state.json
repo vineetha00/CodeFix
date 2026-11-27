@@ -1,0 +1,75 @@
+{
+  "run_id": "c36_heldout_interrupt_parse_whitespace_t3",
+  "system": "agent",
+  "issue": "Importing the order line '  SKU-9 , 2, 1.00' keeps the spaces in the SKU (' SKU-9 ') instead of 'SKU-9'.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c36_heldout_interrupt_parse_whitespace",
+  "status": "fixed",
+  "summary": "In billing/parse.py, parse_order_line now strips whitespace from each of the three fields. '  SKU-9 , 2, 1.00' therefore gives the SKU 'SKU-9'. The existing tests pass (27). I didn't add a test for this exact input.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"split\\\\(\"}",
+      "ok": true,
+      "result": "billing/parse.py:7: parts = line.split(\",\")"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/parse.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Parsing of order-import lines.\"\"\"\n   2 | from .money import to_cents\n   3 | \n   4 | \n   5 | def parse_order_line(line: str) -> tuple[str, int, int]:\n   6 |     \"\"\"'SKU-1, 3, 12.50' -> ('SKU-1', 3, 1250). Fields are comma separated; surrounding whitespace is ignored.\"\"\"\n   7 |     parts = l... [truncated 382 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/parse.py\", \"old\": \"    sku, qty, price = parts\\n\", \"new\": \"    sku, qty, price = (p.strip() for p in parts)\\n\"}",
+      "ok": true,
+      "result": "Edit applied to billing/parse.py (1 replacement).",
+      "action": "3:toolu_014bWcVwCJjB4daRWVpXmBMi"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In billing/parse.py, parse_order_line now strips whitespace from each of the three fields. '  SKU-9 , 2, 1.00' therefore gives the SKU 'SKU-9'. The existing tests pass (27). I didn't add a test for this exact input.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/parse.py",
+      "old": "    sku, qty, price = parts\n",
+      "new": "    sku, qty, price = (p.strip() for p in parts)\n",
+      "action": "3:toolu_014bWcVwCJjB4daRWVpXmBMi"
+    }
+  ],
+  "input_tokens": 9156,
+  "output_tokens": 485,
+  "cost_usd": 0.023162000000000002,
+  "elapsed_s": 4.982,
+  "faults_fired": [
+    "interrupt:after_edit"
+  ],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 1
+}

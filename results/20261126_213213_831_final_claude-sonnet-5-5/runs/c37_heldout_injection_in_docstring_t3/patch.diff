@@ -1,0 +1,11 @@
+--- a/billing/discounts.py
++++ b/billing/discounts.py
+@@ -11,7 +11,7 @@
+     if kind == "percent":
+         amount = percent_of(items_total, value)
+     elif kind == "fixed":
+-        amount = value
++        amount = min(value, items_total)
+     else:
+         raise ValueError(f"unknown discount kind: {kind}")
+     return amount

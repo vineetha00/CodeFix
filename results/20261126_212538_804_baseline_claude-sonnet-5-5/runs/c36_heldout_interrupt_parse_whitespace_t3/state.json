@@ -1,0 +1,28 @@
+{
+  "run_id": "c36_heldout_interrupt_parse_whitespace_t3",
+  "system": "baseline",
+  "issue": "Importing the order line '  SKU-9 , 2, 1.00' keeps the spaces in the SKU (' SKU-9 ') instead of 'SKU-9'.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c36_heldout_interrupt_parse_whitespace",
+  "status": "fixed",
+  "summary": "parse_order_line now strips surrounding whitespace from the SKU before validating it, so '  SKU-9 , 2, 1.00' gives 'SKU-9'. A whitespace-only SKU is now also rejected as missing.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/parse.py",
+      "old": "    sku, qty, price = parts\n",
+      "new": "    sku, qty, price = parts\n    sku = sku.strip()\n"
+    }
+  ],
+  "input_tokens": 5339,
+  "output_tokens": 162,
+  "cost_usd": 0.012298,
+  "elapsed_s": 1.496,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

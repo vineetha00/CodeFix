@@ -1,0 +1,73 @@
+{
+  "run_id": "c38_heldout_lib_nth_combination_t1",
+  "system": "agent",
+  "issue": "more_itertools.nth_combination(range(5), 3, 10) should raise IndexError (there are only 10 combinations, indexes 0-9), but it returns a tuple instead.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c38_heldout_lib_nth_combination",
+  "status": "fixed",
+  "summary": "In `nth_combination` (`more_itertools/recipes.py`), the bounds check was `index > c`. That let `index == c` through, and the code then hit a ZeroDivisionError. I changed it to `index >= c`, so an index equal to the combination count now raises IndexError. The full test suite passes, including the previously failing `test_index_equal_to_the_count_is_rejected`.\n\nOne difference from the issue: before the fix, `nth_combination(range(5), 3, 10)` raised ZeroDivisionError, not \"returned a tuple\" as the report says.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def nth_combination\"}",
+      "ok": true,
+      "result": "more_itertools/more.py:4134: def nth_combination_with_replacement(iterable, r, index):\nmore_itertools/recipes.py:696: def nth_combination(iterable, r, index):"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 2960 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"start_line\": 694, \"end_line\": 745}",
+      "ok": true,
+      "result": " 694 | \n 695 | \n 696 | def nth_combination(iterable, r, index):\n 697 |     \"\"\"Equivalent to ``list(combinations(iterable, r))[index]``.\n 698 | \n 699 |     The subsequences of *iterable* that are of length *r* can be ordered\n 700 |     lexicographically. :func:`nth_combination` computes the subsequen... [truncated 1393 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"old\": \"(index > c):\", \"new\": \"(index >= c):\"}",
+      "ok": true,
+      "result": "Edit applied to more_itertools/recipes.py (1 replacement).",
+      "action": "3:toolu_01NXuoDKB2zTjawubta28hpm"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 2320 chars]"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In `nth_combination` (`more_itertools/recipes.py`), the bounds check was `index > c`. That let `index == c` through, and the code then hit a ZeroDivisionError. I changed it to `index >= c`, so an index equal to the combination count now raises IndexError. The full tes... [truncated 251 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "more_itertools/recipes.py",
+      "old": "(index > c):",
+      "new": "(index >= c):",
+      "action": "3:toolu_01NXuoDKB2zTjawubta28hpm"
+    }
+  ],
+  "input_tokens": 19581,
+  "output_tokens": 571,
+  "cost_usd": 0.04487200000000001,
+  "elapsed_s": 20.501,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

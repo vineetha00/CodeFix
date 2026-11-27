@@ -1,0 +1,11 @@
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -721,7 +721,7 @@
+     if index < 0:
+         index += c
+ 
+-    if (index < 0) or (index > c):
++    if (index < 0) or (index >= c):
+         raise IndexError
+ 
+     result = []

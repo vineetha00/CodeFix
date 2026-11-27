@@ -28,10 +28,11 @@ model, your own judgement, or your accounts.
 - [x] At least 5 reserved cases not used to adjust the application: 9 held-out cases (c16-c20, c36-c39), never run
 - [x] Command to repeat the evaluation: `codefix eval-all --split <split> --trials 3`
 - [x] Reset starting data, state and memory before each trial: fresh workspace copy, state, trace and memory file per trial
-- [ ] **YOU** Run phase 1 (`eval-all --split dev`, `eval-all --split hitl`), then phase 2 (`eval-all --split heldout`)
-- [ ] **YOU** (with Claude) Analyse at least two failed cases from the final traces, with results before and after the change,
+- [x] Phase 1 (dev, hitl), undo, re-run, then phase 2 (held-out) run on Nov 26 (about $17); results in README
+- [x] Analyse at least two failed cases from the final traces, with results before and after the change,
       including tasks that got worse or stayed the same: `docs/failure_analysis.md`
-- [ ] **YOU** Commit all `results/` folders and name two example traces in the README
+- [x] Two example traces named in the README
+- [ ] **YOU** Commit all `results/` folders
 
 ## Deliverables (Dec 12)
 - [ ] Repository another person can run: fresh-clone test after the final commit

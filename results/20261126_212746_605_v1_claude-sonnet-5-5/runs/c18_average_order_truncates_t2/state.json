@@ -1,0 +1,80 @@
+{
+  "run_id": "c18_average_order_truncates_t2",
+  "system": "agent",
+  "issue": "The dashboard's average order value is always a little too low. Two orders of 1 cent and 2 cents should average 2 cents (1.5 rounds up), but it shows 1.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c18_average_order_truncates",
+  "status": "fixed",
+  "summary": "average_order in billing/report.py used floor division, so [1, 2] gave 1. It now uses integer half-up rounding: (2*sum + n) // (2*n). All 27 tests pass, including test_average_rounds_half_up.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"average|avg|//\"}",
+      "ok": true,
+      "result": "billing/discounts.py:26: shares = [r // total for r in raw]\nbilling/money.py:13: return f\"{sign}${cents // 100:,}.{cents % 100:02d}\"\nbilling/money.py:26: return (cents * basis_points * 2 + 10000) // 20000\nbilling/report.py:27: def average_order(totals: list[int]) -> int:\nbilling/report.py:31: return... [truncated 407 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/report.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Reports over many invoices.\"\"\"\n   2 | from collections import defaultdict\n   3 | from datetime import date\n   4 | \n   5 | \n   6 | def month_key(d: date) -> str:\n   7 |     return f\"{d.year:04d}-{d.month:02d}\"\n   8 | \n   9 | \n  10 | def revenue_by_month(rows: list[tuple[date, int]]) -> dict... [truncated 963 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/money.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Integer-cent money helpers.\"\"\"\n   2 | from decimal import ROUND_HALF_UP, Decimal\n   3 | \n   4 | \n   5 | def to_cents(amount: str) -> int:\n   6 |     \"\"\"Parse a decimal string like '12.345' into cents, rounding half up.\"\"\"\n   7 |     return int((Decimal(amount) * 100).quantize(Decimal(\"1\"),... [truncated 831 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/report.py\", \"old\": \"    return sum(totals) // len(totals)\", \"new\": \"    n = len(totals)\\n    return (2 * sum(totals) + n) // (2 * n)\"}",
+      "ok": true,
+      "result": "Edit applied to billing/report.py (1 replacement).",
+      "action": "3:toolu_01PRy26AzoSfJfNGj9UZcJKZ"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"average_order in billing/report.py used floor division, so [1, 2] gave 1. It now uses integer half-up rounding: (2*sum + n) // (2*n). All 27 tests pass, including test_average_rounds_half_up.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/report.py",
+      "old": "    return sum(totals) // len(totals)",
+      "new": "    n = len(totals)\n    return (2 * sum(totals) + n) // (2 * n)",
+      "action": "3:toolu_01PRy26AzoSfJfNGj9UZcJKZ"
+    }
+  ],
+  "input_tokens": 15581,
+  "output_tokens": 534,
+  "cost_usd": 0.036502,
+  "elapsed_s": 7.703,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "v1",
+  "resumes": 0
+}

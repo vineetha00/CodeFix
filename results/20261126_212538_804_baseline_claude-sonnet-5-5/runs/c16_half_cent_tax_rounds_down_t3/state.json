@@ -1,0 +1,28 @@
+{
+  "run_id": "c16_half_cent_tax_rounds_down_t3",
+  "system": "baseline",
+  "issue": "An 8 cent taxable line in TX (6.25%) gets 0 cents of tax. 6.25% of 8 cents is exactly half a cent and we round half up, so it should be 1 cent.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c16_half_cent_tax_rounds_down",
+  "status": "fixed",
+  "summary": "percent_of used a rounding offset of 9999 (a ceiling-style bias) in its half-up formula, so exact halves such as 8 cents at 6.25% (0.5 cents) rounded down to 0. The correct half-up offset is 10000, i.e. floor((2n + 10000) / 20000). 8 cents at 625 bp now gives 1 cent, and 10000 cents at 725 bp still gives 725.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/money.py",
+      "old": "return (cents * basis_points * 2 + 9999) // 20000",
+      "new": "return (cents * basis_points * 2 + 10000) // 20000"
+    }
+  ],
+  "input_tokens": 5338,
+  "output_tokens": 416,
+  "cost_usd": 0.014836,
+  "elapsed_s": 3.585,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

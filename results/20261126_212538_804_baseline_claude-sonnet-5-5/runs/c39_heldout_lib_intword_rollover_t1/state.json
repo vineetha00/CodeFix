@@ -1,0 +1,28 @@
+{
+  "run_id": "c39_heldout_lib_intword_rollover_t1",
+  "system": "baseline",
+  "issue": "humanize.intword(999_999_999) returns '1000.0 million'. When rounding reaches the next unit it should say '1.0 billion'.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c39_heldout_lib_intword_rollover",
+  "status": "fixed",
+  "summary": "In intword, use >= instead of > when checking whether the rounded value reaches the next unit, so 999_999_999 becomes '1.0 billion'.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "humanize/number.py",
+      "old": "if float(format % chopped) > powers_difference:",
+      "new": "if float(format % chopped) >= powers_difference:"
+    }
+  ],
+  "input_tokens": 24905,
+  "output_tokens": 771,
+  "cost_usd": 0.05752,
+  "elapsed_s": 7.653,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

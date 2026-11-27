@@ -1,0 +1,28 @@
+{
+  "run_id": "c38_heldout_lib_nth_combination_t1",
+  "system": "baseline",
+  "issue": "more_itertools.nth_combination(range(5), 3, 10) should raise IndexError (there are only 10 combinations, indexes 0-9), but it returns a tuple instead.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c38_heldout_lib_nth_combination",
+  "status": "fixed",
+  "summary": "In nth_combination, the bounds check used `index > c`, so an index equal to the combination count slipped through. Changed it to `index >= c`.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "more_itertools/recipes.py",
+      "old": "    if (index < 0) or (index > c):\n        raise IndexError\n\n    result = []\n    while r:\n        c, n, r = c * r // n, n - 1, r - 1",
+      "new": "    if (index < 0) or (index >= c):\n        raise IndexError\n\n    result = []\n    while r:\n        c, n, r = c * r // n, n - 1, r - 1"
+    }
+  ],
+  "input_tokens": 178998,
+  "output_tokens": 221,
+  "cost_usd": 0.360206,
+  "elapsed_s": 6.525,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}
