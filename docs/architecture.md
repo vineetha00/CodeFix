@@ -27,6 +27,8 @@ flowchart LR
         MCPServer["MCP server: list_files, read_file, search_code, run_tests, preview_edit, apply_edit"]
     end
 
+    Sandbox["Test sandbox (--sandbox docker): no network, folder read-only, no host files, non-root, 512 MB, 1 CPU, 128 processes"]
+
     subgraph Store["Saved state and data"]
         State[("state.json")]
         Checkpoint[("checkpoint.json")]
@@ -48,7 +50,9 @@ flowchart LR
     Agent <-->|"messages and tool results / reply with tool calls"| Model
     Agent -->|"read-only tool calls"| MCPClient
     MCPClient <-->|"JSON-RPC call / result or error"| MCPServer
-    MCPServer <-->|"path-checked reads, exact edits, pytest without API key"| Repo
+    MCPServer <-->|"path-checked reads, exact edits"| Repo
+    MCPServer -->|"run_tests: pytest in the sandbox"| Sandbox
+    Sandbox -->|"reads only the repository copy"| Repo
 
     Agent -->|"proposed edit"| Gate
     Gate -->|"no: refused, reproduce or ask"| Agent
@@ -76,6 +80,7 @@ flowchart LR
     Trace -->|"approval order, repeats, cost, time"| Eval
     Repo -->|"patched files"| Eval
     Hidden -->|"hidden tests; edits replayed"| Eval
+    Eval -->|"visible and hidden tests in the same sandbox"| Sandbox
     Eval -->|"PASS or FAIL, comparison table"| Results
 
     classDef interface fill:#dbeafe,stroke:#2563eb,color:#172554;
@@ -86,7 +91,7 @@ flowchart LR
     classDef evaluation fill:#fce7f3,stroke:#db2777,color:#831843;
     class User,CLI,Harness interface;
     class Agent,Model,Baseline agent;
-    class MCPClient,MCPServer tool;
+    class MCPClient,MCPServer,Sandbox tool;
     class State,Trace,Repo,Hidden,Results,Checkpoint,Journal,Memory storage;
     class Approval,Ask,Gate approval;
     class Eval evaluation;
@@ -106,6 +111,7 @@ flowchart LR
 | **Memory rule** | `memory.py` (`MemoryStore`), `Agent._build_prompt`, `codefix memory show/forget` |
 | **Change chosen from a failed trace** | the reproduce-or-ask gate in `Agent._mutate` (`REPRODUCE_RULE`), tested and undone by the keep-or-undo rule; off by default, on in the `final_rule` evaluation system; see `docs/improvement_plan.md` |
 | **Access, prompt injection, remaining risks** | `docs/threat_model.md` |
+| Test sandbox | `sandbox.py` (`Sandbox`, `self_check`), used by `Workspace.run_tests` and the grader's `run_pytest`; `codefix sandbox build/check`; `tests/test_sandbox.py` |
 | First vs final version on the same cases | `Settings.variant` (`v1` turns the rule and memory off; the evaluation does not resume v1 runs, because the first version could not); `evalrun.system_parts`, `evalrun.NOT_COMPARABLE` |
 | Baseline | `baseline.py` |
 | Evaluation | `grading.py`, `evalrun.py`, `report.py`, cases in `evals/cases/` |

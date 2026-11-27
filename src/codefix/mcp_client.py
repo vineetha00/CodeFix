@@ -9,6 +9,8 @@ from pathlib import Path
 from mcp import ClientSession, types
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
+from .sandbox import Sandbox
+
 
 @dataclass
 class ToolSpec:
@@ -28,7 +30,9 @@ class ToolOutput:
 
 
 class McpWorkspaceClient:
-    def __init__(self, workspace: Path, meta_dir: Path, faults: list[str] | None = None, test_timeout_s: int = 30):
+    def __init__(self, workspace: Path, meta_dir: Path, faults: list[str] | None = None, test_timeout_s: int = 30,
+                 sandbox: Sandbox | None = None):
+        self.sandbox = sandbox or Sandbox()
         self.workspace = Path(workspace)
         self.meta_dir = Path(meta_dir)
         self.faults = faults or []
@@ -47,6 +51,8 @@ class McpWorkspaceClient:
                 "--meta-dir", str(self.meta_dir),
                 "--faults", ",".join(self.faults),
                 "--test-timeout", str(self.test_timeout_s),
+                "--sandbox", self.sandbox.kind,
+                "--sandbox-image", self.sandbox.image,
             ],
         )
         self._stack = AsyncExitStack()

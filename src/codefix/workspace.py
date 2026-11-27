@@ -4,7 +4,8 @@ Every path the model supplies is untrusted. The rules enforced here:
   * paths must be relative and stay inside the workspace (no '..', no symlink escape);
   * only existing .py files can be edited, and never anything under tests/ or conftest.py;
   * an edit is an exact, unique string replacement (no shell, no file creation or deletion);
-  * tests run in a subprocess with a timeout and a scrubbed environment (no API keys).
+  * tests run with a timeout and a scrubbed environment (no API keys), either as a child process or, with
+    --sandbox docker, in a locked-down container (see sandbox.py).
 """
 from __future__ import annotations
 
@@ -12,11 +13,11 @@ import difflib
 import fnmatch
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
 from .fsutil import is_ignored, is_protected_test_path
+from .sandbox import Sandbox, SandboxError, SandboxTimeout, host_env
 
 MAX_READ_BYTES = 200_000
 MAX_OUTPUT_CHARS = 6_000
@@ -29,10 +30,7 @@ class WorkspaceError(ValueError):
 
 def scrubbed_env() -> dict[str, str]:
     """Minimal environment for child processes. Never forwards ANTHROPIC_API_KEY or other secrets."""
-    keep = ("PATH", "SYSTEMROOT", "TEMP", "TMP", "LANG", "LC_ALL")
-    env = {k: os.environ[k] for k in keep if k in os.environ}
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-    return env
+    return host_env()
 
 
 def _clip(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:
@@ -40,9 +38,10 @@ def _clip(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:
 
 
 class Workspace:
-    def __init__(self, root: Path, test_timeout_s: int = 30):
+    def __init__(self, root: Path, test_timeout_s: int = 30, sandbox: Sandbox | None = None):
         self.root = Path(root).resolve()
         self.test_timeout_s = test_timeout_s
+        self.sandbox = sandbox or Sandbox()
 
     # ---- path handling -------------------------------------------------
     def resolve(self, rel: str) -> Path:
@@ -107,19 +106,13 @@ class Workspace:
             raise WorkspaceError("target must be 'tests' or a path inside tests/")
         if not full.exists():
             raise WorkspaceError(f"test target not found: {target}")
-        cmd = [sys.executable, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", rel]
         try:
-            proc = subprocess.run(
-                cmd,
-                cwd=self.root,
-                env=scrubbed_env(),
-                capture_output=True,
-                text=True,
-                timeout=self.test_timeout_s,
-            )
-        except subprocess.TimeoutExpired:
+            code, out = self.sandbox.run_pytest(self.root, [rel], timeout=self.test_timeout_s)
+        except SandboxTimeout:
             raise WorkspaceError(f"test run timed out after {self.test_timeout_s}s") from None
-        return _clip(f"exit code: {proc.returncode}\n{proc.stdout}{proc.stderr}")
+        except SandboxError as e:
+            raise WorkspaceError(f"the test sandbox is unavailable, so no tests ran: {e}") from None
+        return _clip(f"exit code: {code}\n{out}")
 
     # ---- edits (mutating) ----------------------------------------------
     def _check_editable(self, path: str) -> Path:

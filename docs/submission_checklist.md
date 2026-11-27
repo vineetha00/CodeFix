@@ -37,7 +37,8 @@ model, your own judgement, or your accounts.
 ## Deliverables (Dec 12)
 - [ ] Repository another person can run: fresh-clone test after the final commit
 - [x] Updated architecture block diagram: `docs/architecture.md`, `docs/architecture.png`
-- [ ] Presentation materials (slides) and the YouTube link (Unlisted) in the README before Dec 4
+- [x] Slides: `docs/presentation/` (deck + video script)
+- [ ] **YOU** YouTube link (Unlisted) in the README before Dec 4
 - [ ] Report of at most 4 pages excluding references, with "Comparison with sample projects" and the three-bullet
       verification note
 - [ ] **YOU** Record the 3-minute video (suggested structure: user and task; diagram; live demo; metrics vs baseline,

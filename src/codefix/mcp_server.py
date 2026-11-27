@@ -16,6 +16,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from .sandbox import DEFAULT_IMAGE, Sandbox
 from .workspace import Workspace, WorkspaceError
 
 KNOWN_FAULT_MODES = {"error_once", "timeout_once"}
@@ -123,10 +124,13 @@ def main() -> None:
     parser.add_argument("--meta-dir", default=None)
     parser.add_argument("--faults", default="")
     parser.add_argument("--test-timeout", type=int, default=30)
+    parser.add_argument("--sandbox", choices=["none", "docker"], default="none")
+    parser.add_argument("--sandbox-image", default=None)
     args = parser.parse_args()
     meta = Path(args.meta_dir) if args.meta_dir else None
     specs = [s for s in args.faults.split(",") if s]
-    ws = Workspace(Path(args.workspace), test_timeout_s=args.test_timeout)
+    sandbox = Sandbox(kind=args.sandbox, image=args.sandbox_image or DEFAULT_IMAGE)
+    ws = Workspace(Path(args.workspace), test_timeout_s=args.test_timeout, sandbox=sandbox)
     build_server(ws, FaultInjector(specs, meta, args.test_timeout)).run()
 
 

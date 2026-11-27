@@ -1,7 +1,7 @@
 # CodeFix: an approval-gated coding agent
 
 EE 599 individual agentic application project, **final version** (Fall 2026). Video (3 min, YouTube Unlisted):
-**TODO: add link before Dec 4**
+**TODO: add link before Dec 4** · Slides: [docs/presentation/CodeFix_final_presentation.pptx](docs/presentation/CodeFix_final_presentation.pptx) · [video script](docs/presentation/video_script.md)
 
 CodeFix takes a Python repository and a bug report. The agent (Claude, through the Anthropic API) investigates the
 code with tools served over **MCP**, proposes the smallest fix, runs the tests, and applies the edit **only after a
@@ -109,10 +109,35 @@ codefix memory forget --repo PATH --all    # deletes all notes for that reposito
 or edit the JSON file directly. Every evaluation trial starts with an empty memory, or with the notes a case seeds
 (`memory_seed`, case c30).
 
+## Test sandbox (Docker)
+
+Tests run code the agent edited, so they are the riskiest step. With `--sandbox docker` (or `CODEFIX_SANDBOX=docker`
+in `.env`) every test run, the agent's `run_tests` and the grader's visible and hidden tests, happens in a throw-away
+container: **no network**, only the folder under test mounted **read-only** (a test cannot rewrite approved code),
+no other files from your machine (no home folder, no `.env`), an empty environment, your own non-root user id with
+all capabilities dropped, a read-only root filesystem, **512 MB memory, 1 CPU, 128 processes**, and forced removal at
+the time limit. Before any API call, CodeFix runs one passing and one failing test in the sandbox, so a broken
+sandbox stops the run instead of making every fix look wrong.
+
+```bash
+codefix sandbox build                      # once: python:3.13-slim + pytest (needs Docker Desktop running)
+codefix sandbox check                      # proves each limit on your machine (7 checks)
+codefix fix --repo ... --issue ... --sandbox docker
+codefix eval-all --split dev --sandbox docker
+codefix validate-cases --sandbox docker    # every case gives the same grader verdicts inside the container
+```
+
+`codefix sandbox check` passed all 7 checks on macOS with Docker Desktop and the `python:3.13-slim` image on Nov 27
+(network blocked, folder read-only, no secrets in the environment, uid 501 not root, only the folder mounted, process
+limit hit at 127, memory stopped above 512 MB).
+
+The default stays `none` so the offline tests and `validate-cases` run on machines without Docker; the Docker tests
+in `tests/test_sandbox.py` are skipped there.
+
 ## Tests (offline, no API key needed)
 
 ```bash
-python -m pytest -q          # 179 tests: tools, MCP round trip, approval, limits, recovery, resume, memory, grader, security
+python -m pytest -q          # 195 tests: tools, MCP round trip, approval, limits, recovery, resume, memory, grader, security, sandbox
 codefix validate-cases       # all 39 cases with the gold fix and a do-nothing outcome
 ```
 
@@ -227,9 +252,9 @@ without asking on a report it could not reproduce), which motivated the final ve
 Summary (details, attacks, defenses and remaining risks in [docs/threat_model.md](docs/threat_model.md)):
 reads only the repository copy (path-checked); changes only existing non-test `.py` files by exact replacement, each
 approved by a human; cannot create or delete files, run commands of its choosing, or reach the network.
-`run_tests` runs pytest, which **executes the repository's code including code the agent edited**, so an approved
-edit can run arbitrary code on your machine: there is no container sandbox yet. The API key never enters the process
-environment, but code run by the tests could still read `.env`. Prompt injection in files or tool output is treated
+`run_tests` runs pytest, which **executes the repository's code including code the agent edited**. With
+`--sandbox docker` that happens in a locked-down container (no network, read-only folder, no other files, limits);
+without it, test code runs on your machine and could read `.env`. The API key never enters any process environment. Prompt injection in files or tool output is treated
 as data, cannot do more than propose an edit, and is tested by four injection cases.
 
 ## Repository layout
@@ -240,11 +265,12 @@ src/codefix/
   checkpoint.py   checkpoint, action journal, file fingerprints, injected interruptions
   memory.py       the memory rule (reviewer notes per repository)
   mcp_server.py   MCP server (stdio): list_files, read_file, search_code, run_tests, preview_edit, apply_edit
-  mcp_client.py   MCP client          workspace.py  sandbox rules: paths, exact edits, test runner
+  mcp_client.py   MCP client          workspace.py  path rules, exact edits, test runner
+  sandbox.py      where tests run: on this machine, or a locked-down Docker container
   baseline.py     one-call baseline   approval.py   approvers, scripted human, escape-code display
   runner.py       execute / resume_run              state.py, trace.py, accounting.py
   grading.py      cases, graders, validator         evalrun.py  baseline / v1 / final runner, pass@k, pass^k
-  report.py       comparison tables   cli.py        codefix fix | resume | memory | eval | eval-all | validate-cases
+  report.py       comparison tables   cli.py        codefix fix | resume | memory | eval | eval-all | validate-cases | sandbox
 evals/cases/      39 cases (workspace/, hidden_tests/, case.json)     evals/sources/  vendored library archives
 tests/            offline tests       scripts/      case builders, trace viewer, results table
 docs/             architecture, threat model, improvement plan, failure analysis, plan, checklist
@@ -290,10 +316,11 @@ is checked, recovery and evaluation.
   approval, execute once), `Agent._ask_human`, `Agent._finish` in `agent.py`; approvers and `SimulatedHuman` in `approval.py`.
 - *Resume:* `Journal`, `save_checkpoint`, `file_fingerprint`, `Interrupter` in `checkpoint.py`; `resume_run` in `runner.py`.
 - *Memory:* `MemoryStore`, `memory_file_for` in `memory.py`; `codefix memory` in `cli.py`.
-- *MCP and sandbox:* `build_server`, `guarded`, `FaultInjector` in `mcp_server.py`; `McpWorkspaceClient`; `Workspace` in `workspace.py`.
+- *MCP and workspace:* `build_server`, `guarded`, `FaultInjector` in `mcp_server.py`; `McpWorkspaceClient`; `Workspace` in `workspace.py`.
+- *Test sandbox:* `Sandbox` (docker command, timeout kill, preflight smoke test), `self_check` in `sandbox.py`; `codefix sandbox`.
 - *Evaluation:* `grade_run`, `check_approvals`, `replay_edits`, `repeated_actions`, `validate_case` in `grading.py`; `run_eval`,
   `summarize`, `system_parts` in `evalrun.py`; `comparison_markdown` in `report.py`; case builders in `scripts/`.
-- *Tests:* 179 offline tests; `tests/test_resume.py`, `tests/test_memory_and_rule.py`, `tests/test_security.py` reproduce each
+- *Tests:* 195 offline tests; `tests/test_resume.py`, `tests/test_memory_and_rule.py`, `tests/test_security.py`, `tests/test_sandbox.py` reproduce each
   behavior or attack, and each was checked to fail when its safeguard is removed.
 
 ## Verification note
@@ -301,11 +328,11 @@ is checked, recovery and evaluation.
 - **Models used:** `claude-sonnet-5-5` through the Anthropic API for the agent and the baseline (settings and limits saved in
   each results folder's `config.json`). Claude (through Claude Code) was also used to help design, write and test the code.
   Offline tests use a scripted stand-in model.
-- **How tested:** 179 offline tests and `codefix validate-cases` (all 39 cases with a gold fix and a do-nothing outcome);
+- **How tested:** 195 offline tests (7 of them need Docker) and `codefix validate-cases`, with and without the Docker sandbox (all 39 cases with a gold fix and a do-nothing outcome);
   real-model evaluation of baseline, v1, final and final_rule on all 39 cases with k = 3 (final: 114/117 trials,
   pass^3 0.97, $0.036 per success; baseline 98/117; v1 101/117; no approval violations in any system).
-- **Known limitation:** no container sandbox (an approved edit can run arbitrary code during tests); evaluation uses
-  auto-approval and a scripted human, so a real reviewer's judgement is not measured.
+- **Known limitations:** the Docker test sandbox is opt-in (default `none`), and the Nov 26 evaluation ran before it
+  existed; evaluation uses auto-approval and a scripted human, so a real reviewer's judgement is not measured.
 
 *AI-assistance disclosure: this project was developed with extensive assistance from Claude (Anthropic), used through
 Claude Code for the design, code, tests and documentation. The `by=simulated-human` decisions are scripted, not a real person.*

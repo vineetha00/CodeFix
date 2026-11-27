@@ -17,6 +17,7 @@ from .fsutil import diff_dirs
 from .llm import LLM
 from .mcp_client import McpWorkspaceClient
 from .memory import MemoryStore
+from .sandbox import Sandbox
 from .state import TERMINAL_STATUSES, RunState
 from .trace import Trace
 
@@ -82,7 +83,8 @@ async def execute(
                         "settings": settings.as_dict(),
                         "memory_path": str(memory_path) if memory_path else None}
             memory = MemoryStore(memory_path) if memory_path else None
-            async with McpWorkspaceClient(workspace, meta, tool_faults, settings.test_timeout_s) as mcp:
+            async with McpWorkspaceClient(workspace, meta, tool_faults, settings.test_timeout_s,
+                                          Sandbox.from_settings(settings)) as mcp:
                 await Agent(
                     llm, mcp, approver, trace, state, settings, pricing, state_path, responder,
                     checkpoint_path=run_dir / "checkpoint.json", journal=Journal(run_dir / "actions.jsonl"),
@@ -133,7 +135,8 @@ async def resume_run(
     trace = Trace(run_dir / "trace.jsonl", append=True)
 
     try:
-        async with McpWorkspaceClient(run_dir / "workspace", run_dir / "meta", tool_faults, settings.test_timeout_s) as mcp:
+        async with McpWorkspaceClient(run_dir / "workspace", run_dir / "meta", tool_faults, settings.test_timeout_s,
+                                      Sandbox.from_settings(settings)) as mcp:
             await Agent(
                 llm, mcp, approver, trace, state, settings, pricing, state_path, responder,
                 checkpoint_path=cp_path, journal=Journal(run_dir / "actions.jsonl"),

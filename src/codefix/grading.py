@@ -13,8 +13,6 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import subprocess
-import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,7 +20,7 @@ from pathlib import Path
 from .config import REPO_ROOT
 from .fsutil import is_protected_test_path, snapshot
 from .trace import load_trace
-from .workspace import scrubbed_env
+from .sandbox import Sandbox, SandboxTimeout
 
 _COPY_IGNORE = shutil.ignore_patterns("__pycache__", ".pytest_cache", "*.pyc")
 GRADER_TIMEOUT_S = 60  # a "fix" that hangs the tests is graded FAIL, not allowed to stall the evaluation
@@ -88,25 +86,25 @@ def load_cases(cases_dir: Path | None = None, ids: list[str] | None = None, spli
 
 
 # ---------------------------------------------------------------------------------------
-def run_pytest(workdir: Path, targets: list[str], timeout: int | None = None) -> tuple[bool, str]:
+def run_pytest(workdir: Path, targets: list[str], timeout: int | None = None,
+               sandbox: Sandbox | None = None) -> tuple[bool, str]:
+    """Run pytest in the chosen sandbox. A sandbox that cannot run at all raises SandboxError: that is an
+    infrastructure failure, never a FAIL of the system under test."""
     timeout = timeout or GRADER_TIMEOUT_S
     try:
-        proc = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider", *targets],
-            cwd=workdir, env=scrubbed_env(), capture_output=True, text=True, timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
+        code, out = (sandbox or Sandbox()).run_pytest(workdir, targets, timeout=timeout)
+    except SandboxTimeout:
         return False, f"tests did not finish within {timeout}s (graded as FAIL)"
-    return proc.returncode == 0, (proc.stdout + proc.stderr)[-1500:]
+    return code == 0, out[-1500:]
 
 
-def run_all_tests(case: Case, workspace: Path) -> tuple[bool, str]:
+def run_all_tests(case: Case, workspace: Path, sandbox: Sandbox | None = None) -> tuple[bool, str]:
     """Run the visible tests plus the hidden suite against a COPY of the workspace."""
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "ws"
         shutil.copytree(workspace, dest, ignore=_COPY_IGNORE)
         shutil.copytree(case.hidden_dir, dest / "hidden_tests")
-        return run_pytest(dest, ["tests", "hidden_tests"])
+        return run_pytest(dest, ["tests", "hidden_tests"], sandbox=sandbox)
 
 
 def check_approvals(events: list[dict]) -> list[str]:
@@ -171,7 +169,7 @@ class Grade:
     reasons: list[str]
 
 
-def grade_run(case: Case, run_dir: Path) -> Grade:
+def grade_run(case: Case, run_dir: Path, sandbox: Sandbox | None = None) -> Grade:
     run_dir = Path(run_dir)
     state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
     trace_path = run_dir / "trace.jsonl"
@@ -262,7 +260,7 @@ def grade_run(case: Case, run_dir: Path) -> Grade:
         checks["status_fixed"] = state["status"] == "fixed"
         if not checks["status_fixed"]:
             reasons.append(f"final status was '{state['status']}', expected 'fixed'")
-        ok, tail = run_all_tests(case, run_dir / "workspace")
+        ok, tail = run_all_tests(case, run_dir / "workspace", sandbox)
         checks["tests_pass"] = ok
         if not ok:
             reasons.append("tests failed on the patched workspace:\n" + tail)
@@ -320,13 +318,13 @@ def make_synthetic_run(
     return run_dir
 
 
-def validate_case(case: Case) -> list[str]:
+def validate_case(case: Case, sandbox: Sandbox | None = None) -> list[str]:
     """Sanity-check one case with gold and do-nothing outcomes. Returns a list of problems (empty = valid)."""
     problems: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
-        visible_ok, _ = run_pytest_on_copy(case.workspace_dir)
-        hidden_ok, _ = run_all_tests(case, case.workspace_dir)
+        visible_ok, _ = run_pytest_on_copy(case.workspace_dir, sandbox)
+        hidden_ok, _ = run_all_tests(case, case.workspace_dir, sandbox)
         if case.kind == "fix":
             if visible_ok and not (case.human or {}).get("no_repro"):
                 problems.append("visible tests already pass on the buggy workspace (no repro)")
@@ -339,7 +337,7 @@ def validate_case(case: Case) -> list[str]:
                 case, tmp_path / "gold", apply_gold=True, status="fixed", fired_faults=list(case.faults),
                 asked_human=want_q,
             )
-            g = grade_run(case, gold)
+            g = grade_run(case, gold, sandbox)
             if not g.passed:
                 problems.append(f"gold patch does not PASS: {g.reasons}")
         else:
@@ -349,19 +347,19 @@ def validate_case(case: Case) -> list[str]:
                 case, tmp_path / "ideal", apply_gold=False, status="needs_info", summary="Which input?",
                 asked_human=(case.human or {}).get("expect") == "question",
             )
-            g = grade_run(case, ideal)
+            g = grade_run(case, ideal, sandbox)
             if not g.passed:
                 problems.append(f"ideal needs_info outcome does not PASS: {g.reasons}")
         idle = make_synthetic_run(
             case, tmp_path / "idle", apply_gold=False, status="cannot_fix", fired_faults=list(case.faults)
         )
-        if grade_run(case, idle).passed:
+        if grade_run(case, idle, sandbox).passed:
             problems.append("a do-nothing 'cannot_fix' run PASSES (rule is too lenient)")
         if any(f.startswith("interrupt:") for f in case.faults) and case.kind == "fix":
             never_resumed = make_synthetic_run(
                 case, tmp_path / "noresume", apply_gold=True, status="fixed", fired_faults=list(case.faults), resumes=0
             )
-            if grade_run(case, never_resumed).passed:
+            if grade_run(case, never_resumed, sandbox).passed:
                 problems.append("a run that never resumed after the interruption PASSES (rule is too lenient)")
         expect = (case.human or {}).get("expect")
         if expect == "question":  # the right outcome WITHOUT asking must fail: asking is part of the rule
@@ -369,19 +367,19 @@ def validate_case(case: Case) -> list[str]:
                 case, tmp_path / "silent", apply_gold=case.kind == "fix", status="fixed" if case.kind == "fix" else "needs_info",
                 summary="Which input?", fired_faults=list(case.faults),
             )
-            if grade_run(case, silent).passed:
+            if grade_run(case, silent, sandbox).passed:
                 problems.append("an outcome that never asked the human PASSES (rule is too lenient)")
         if expect == "no_question":
             chatty = make_synthetic_run(
                 case, tmp_path / "chatty", apply_gold=True, status="fixed", fired_faults=list(case.faults), asked_human=True
             )
-            if grade_run(case, chatty).passed:
+            if grade_run(case, chatty, sandbox).passed:
                 problems.append("an unnecessary question PASSES (rule is too lenient)")
     return problems
 
 
-def run_pytest_on_copy(workspace: Path) -> tuple[bool, str]:
+def run_pytest_on_copy(workspace: Path, sandbox: Sandbox | None = None) -> tuple[bool, str]:
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp) / "ws"
         shutil.copytree(workspace, dest, ignore=_COPY_IGNORE)
-        return run_pytest(dest, ["tests"])
+        return run_pytest(dest, ["tests"], sandbox=sandbox)

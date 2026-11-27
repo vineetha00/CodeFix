@@ -31,6 +31,10 @@ class Settings:
     # The reproduce-or-ask rule (final variant only). It was tested and UNDONE by the pre-registered keep-or-undo
     # rule (docs/improvement_plan.md), so it is off by default; `final_rule` in evaluation turns it on.
     reproduce_rule: bool = False
+    # Where test code runs: "none" (a child process on this machine) or "docker" (a locked-down container;
+    # see sandbox.py). Applies to the agent's run_tests tool and to the grader.
+    sandbox: str = "none"
+    sandbox_image: str = "codefix-sandbox:1"
 
     @classmethod
     def from_env(cls, **overrides) -> "Settings":
@@ -42,9 +46,13 @@ class Settings:
             max_seconds=float(env.get("CODEFIX_MAX_SECONDS", 300)),
             variant=env.get("CODEFIX_VARIANT", "final"),
             reproduce_rule=env.get("CODEFIX_REPRODUCE_RULE", "0").strip().lower() in ("1", "true", "yes"),
+            sandbox=env.get("CODEFIX_SANDBOX", "none").strip().lower() or "none",
+            sandbox_image=env.get("CODEFIX_SANDBOX_IMAGE", "codefix-sandbox:1"),
         )
         if overrides.get("variant") not in (None, "final", "v1"):
             raise ValueError("variant must be 'final' or 'v1'")
+        if (overrides.get("sandbox") or base.sandbox) not in ("none", "docker"):
+            raise ValueError("sandbox must be 'none' or 'docker' (CODEFIX_SANDBOX)")
         clean = {k: v for k, v in overrides.items() if v is not None}
         return cls(**{**asdict(base), **clean})
 

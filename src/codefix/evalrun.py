@@ -20,6 +20,7 @@ from .approval import AutoApprover, SimulatedHuman
 from .config import Settings, load_pricing
 from .fsutil import snapshot
 from .grading import Case, Grade, grade_run
+from .sandbox import Sandbox
 from .llm import AnthropicLLM
 from .runner import execute, resume_run
 from .trace import load_trace
@@ -134,6 +135,8 @@ async def run_eval(
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
     out_dir = Path(out_root) / f"{stamp}_{label}_{settings.model}"
     out_dir.mkdir(parents=True, exist_ok=True)
+    sandbox = Sandbox.from_settings(settings)
+    sandbox.preflight()  # fail before any money is spent if Docker or the image is missing
     pricing = load_pricing()
     llm = llm or AnthropicLLM(settings.model, settings.max_tokens)  # tests inject a scripted model
     rows: list[dict] = []
@@ -174,7 +177,7 @@ async def run_eval(
             if state.status == "interrupted" and variant == "final":  # restart the process and continue
                 state = await resume_run(run_dir, reviewer, llm, pricing=pricing)
             try:
-                grade = grade_run(case, run_dir)
+                grade = grade_run(case, run_dir, sandbox)
             except Exception as e:  # a broken trial is a FAIL, never a crashed evaluation
                 grade = Grade(False, {"graded": False}, [f"grader error: {type(e).__name__}: {e}"])
             if cases_root and snapshot(cases_root) != fingerprint:

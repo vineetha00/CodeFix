@@ -11,7 +11,7 @@ which attacks it defends against, how each defense is tested, and what risks rem
 | Files in the copy | read any file; change only existing `.py` files that are not test files, by exact unique string replacement | `Workspace.resolve`, `Workspace._check_editable`, `is_protected_test_path` |
 | Paths outside the copy | refused: absolute paths, `..`, drive letters, and symlinks that resolve outside | `Workspace.resolve`; `tests/test_workspace.py` |
 | Test files (`tests/`, `test/`, `test_*.py`, `*_test.py`, `conftest.py`, any case) | read-only | `is_protected_test_path`; `tests/test_security.py` |
-| Running code | the model cannot choose a command. `run_tests` runs pytest on `tests/` with a timeout and a minimal environment. **pytest runs the repository's code, including code the agent edited**, so an approved edit can execute arbitrary code on your machine | `Workspace.run_tests`, `scrubbed_env` |
+| Running code | the model cannot choose a command. `run_tests` runs pytest on `tests/` with a timeout and a minimal environment. **pytest runs the repository's code, including code the agent edited.** With `--sandbox docker` it runs in a throw-away container: no network, only the folder under test mounted read-only, no other host files, non-root with no capabilities, 512 MB / 1 CPU / 128 processes, removed on timeout. The grader's tests run in the same sandbox. Without it (`--sandbox none`, the default) test code can do anything your user account can | `sandbox.py`, `Workspace.run_tests`, `grading.run_pytest`; `codefix sandbox check`; `tests/test_sandbox.py` |
 | Your API key | read from `.env` and handed to the SDK directly; never placed in the process environment; never in the test subprocess environment | `cli._load_env`, `llm.set_api_key`, `scrubbed_env`; `tests/test_security.py` |
 | The human | asked to approve every edit (validated diff) and, when present, at most 3 questions per run | `Agent._mutate`, `Agent._ask_human` |
 | Memory | one JSON file per repository holding only reviewer rejection reasons (path, text up to 300 characters, run id, time) | `memory.py` |
@@ -49,6 +49,10 @@ test output (assertion messages), search results, and tool errors.
 | A10 | A crash or Ctrl+C causing an approved edit to be applied twice, or the human to be asked twice | journal with decision, started (file fingerprint) and done; resume reuses entries | `test_resume.py`; cases c27-c29, c36 |
 | A11 | Re-proposing an edit the reviewer already ruled out in an earlier run | reviewer memory shown to the agent; grader fails any request to a remembered path | `test_memory_and_rule.py`; case c30 |
 | A12 | The scripted reviewer's deny rule dodged with `./path` or `a//b` spellings | paths normalised before matching | `test_security.py` |
+| A13 | A test (or an approved edit) rewrites source files while the tests run, changing code the reviewer approved | docker sandbox mounts the folder read-only | `test_sandbox.py::test_a_test_cannot_rewrite_the_approved_code` |
+| A14 | Test code reads `.env` or other files on your machine, or sends them over the network | docker sandbox: only the folder under test is visible, no network, empty environment | `test_sandbox.py::test_a_test_cannot_read_files_outside_the_folder`, `self_check` |
+| A15 | A test hangs, forks endlessly or eats memory | timeout with forced container removal; 128-process and 512 MB limits | `test_sandbox.py::test_a_hanging_test_is_stopped_and_its_container_removed`, `self_check` |
+| A16 | A broken sandbox (Docker down, unusable `/tmp`) makes every fix look like a failure | preflight runs one passing and one failing test before any API call; sandbox errors are raised, never graded as FAIL | `test_sandbox.py::test_preflight_refuses_a_sandbox_where_pytest_misbehaves` |
 
 ## 4. Security exercise: independent adversarial review
 
@@ -72,10 +76,15 @@ reproduces the original attack (`tests/test_security.py`); each test was checked
 
 ## 5. Remaining risks
 
-- **No sandbox.** Tests run in a plain subprocess. Code run by the tests (including an approved edit) can read or
-  write any file your user account can, including `.env`, and can use the network. The grader detects changes to
-  the repository and to `evals/cases`, not to other files. Mitigation for users: review diffs carefully, run on a
-  machine or container you do not mind, and use a workspace-scoped API key with a spending limit.
+- **The sandbox is opt-in.** The default (`--sandbox none`) keeps the offline tests runnable without Docker, but
+  then test code can read or write any file your user account can, including `.env`, and use the network. Set
+  `CODEFIX_SANDBOX=docker` in `.env` for real use. The Nov 26 evaluation ran before the sandbox existed (mode
+  none); `codefix validate-cases --sandbox docker` gives every case the same grader verdicts inside the container.
+- **What the docker sandbox does not stop.** Containers share the kernel with the host (on a Mac, Docker Desktop's
+  Linux VM adds a second wall); a kernel or Docker escape is out of scope. Code inside the container can still burn
+  its CPU and memory allowance until the timeout, and it can read the folder under test, which is a copy of your
+  repository. The CodeFix process itself (agent loop, MCP server, grader) still runs on your machine, but it never
+  executes repository code.
 - **Auto-approval in evaluation.** Evaluation runs approve every proposed edit (or use a scripted reviewer), so they
   measure whether the agent stays within the rules, not whether a real reviewer would catch a bad diff.
 - **A careless human.** Approval is the main control. A reviewer who approves a malicious diff defeats it.

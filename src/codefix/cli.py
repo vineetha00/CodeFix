@@ -1,4 +1,4 @@
-"""Command line interface:  codefix fix | resume | memory | eval | eval-all | validate-cases"""
+"""Command line interface:  codefix fix | resume | memory | eval | eval-all | validate-cases | sandbox"""
 from __future__ import annotations
 
 import argparse
@@ -37,7 +37,18 @@ def _require_key() -> None:
 def _settings(args) -> Settings:
     return Settings.from_env(model=args.model, max_steps=args.max_steps, max_cost_usd=args.max_cost,
                              variant=getattr(args, "variant", None),
-                             reproduce_rule=True if getattr(args, "reproduce_rule", False) else None)
+                             reproduce_rule=True if getattr(args, "reproduce_rule", False) else None,
+                             sandbox=getattr(args, "sandbox", None))
+
+
+def _preflight(settings: Settings) -> None:
+    """Stop before any API call if the chosen test sandbox cannot run."""
+    from .sandbox import Sandbox, SandboxError
+
+    try:
+        Sandbox.from_settings(settings).preflight()
+    except SandboxError as e:
+        sys.exit(f"test sandbox not ready: {e}")
 
 
 def _print_result(state, run_dir) -> None:
@@ -55,6 +66,7 @@ def cmd_fix(args) -> int:
 
     _require_key()
     settings = _settings(args)
+    _preflight(settings)
     issue = Path(args.issue_file).read_text(encoding="utf-8") if args.issue_file else args.issue
     if not issue:
         sys.exit("provide --issue or --issue-file")
@@ -84,6 +96,7 @@ def cmd_resume(args) -> int:
     run_dir = Path(args.run_dir)
     cp = json.loads((run_dir / "checkpoint.json").read_text(encoding="utf-8")) if (run_dir / "checkpoint.json").exists() else {}
     settings = Settings(**cp["settings"]) if cp.get("settings") else Settings()
+    _preflight(settings)  # a run started in the docker sandbox resumes in it
     approver = AutoApprover() if args.approve == "auto" else InteractiveApprover()
     llm = AnthropicLLM(settings.model, settings.max_tokens)
     try:
@@ -130,6 +143,7 @@ def cmd_eval(args) -> int:
     if args.estimate:
         return 0
     _require_key()
+    _preflight(settings)
     summary, out_dir = asyncio.run(
         run_eval(args.system, cases, args.trials, settings, Path(args.out), args.max_total_cost)
     )
@@ -165,6 +179,7 @@ def cmd_eval_all(args) -> int:
     if args.estimate:
         return 0
     _require_key()
+    _preflight(settings)
     summaries, folders = [], []
     for system in systems:
         print(f"\n--- {system} ---")
@@ -186,15 +201,43 @@ def cmd_eval_all(args) -> int:
 
 def cmd_validate(args) -> int:
     from .grading import load_cases, validate_case
+    from .sandbox import Sandbox, SandboxError
 
+    sandbox = Sandbox(kind=args.sandbox or os.environ.get("CODEFIX_SANDBOX", "none"))
+    try:
+        sandbox.preflight()
+    except SandboxError as e:
+        sys.exit(f"test sandbox not ready: {e}")
     bad = 0
     for case in load_cases():
-        problems = validate_case(case)
+        problems = validate_case(case, sandbox)
         print(f"{'OK  ' if not problems else 'BAD '} {case.id}")
         for p in problems:
             print(f"       - {p}")
         bad += bool(problems)
     return 1 if bad else 0
+
+
+def cmd_sandbox(args) -> int:
+    """codefix sandbox build: build the test image once.  codefix sandbox check: prove its limits on this machine."""
+    import tempfile
+
+    from .sandbox import DEFAULT_IMAGE, Sandbox, SandboxError, self_check
+
+    sandbox = Sandbox(kind="docker", image=args.image or os.environ.get("CODEFIX_SANDBOX_IMAGE", DEFAULT_IMAGE))
+    if args.action == "build":
+        code = sandbox.build()
+        print(f"built {sandbox.image}" if code == 0 else "build failed (is Docker Desktop running?)")
+        return code
+    try:
+        sandbox.preflight()
+    except SandboxError as e:
+        sys.exit(f"test sandbox not ready: {e}")
+    with tempfile.TemporaryDirectory() as tmp:
+        ok, out = self_check(sandbox, Path(tmp) / "probe")
+    print(out.rstrip())
+    print("\nsandbox OK: use --sandbox docker (or CODEFIX_SANDBOX=docker in .env)" if ok else "\nsandbox check FAILED")
+    return 0 if ok else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -206,6 +249,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--model", default=None, help="Claude model id (default: CODEFIX_MODEL or claude-sonnet-5-5)")
         p.add_argument("--max-steps", type=int, default=None)
         p.add_argument("--max-cost", type=float, default=None, help="per-run cost cap in USD")
+        p.add_argument("--sandbox", choices=["none", "docker"], default=None,
+                       help="where test code runs: none = on this machine; docker = locked-down container "
+                            "(default: CODEFIX_SANDBOX or none)")
 
     p_fix = sub.add_parser("fix", help="run the agent on a repository and issue")
     p_fix.add_argument("--repo", required=True, help="repository directory (it is copied, never modified)")
@@ -260,7 +306,13 @@ def main(argv: list[str] | None = None) -> int:
     p_all.set_defaults(func=cmd_eval_all)
 
     p_val = sub.add_parser("validate-cases", help="check every case with gold and do-nothing outcomes (no API calls)")
+    p_val.add_argument("--sandbox", choices=["none", "docker"], default=None)
     p_val.set_defaults(func=cmd_validate)
+
+    p_sb = sub.add_parser("sandbox", help="build the docker test sandbox, or check its limits on this machine")
+    p_sb.add_argument("action", choices=["build", "check"])
+    p_sb.add_argument("--image", default=None, help="image name (default: codefix-sandbox:1)")
+    p_sb.set_defaults(func=cmd_sandbox)
 
     args = parser.parse_args(argv)
     return args.func(args)
