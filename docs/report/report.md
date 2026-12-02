@@ -1,7 +1,7 @@
 # CodeFix: an approval-gated coding agent for small Python repositories
 
 **EE 599 final report** · Vineetha Vallish Kumar · USC · December 2026 · Code, results and traces: the course repository
-(README) · Video: _link in the README_
+(README) · Video: https://youtu.be/LyQjUgvUZOA
 
 ## 1. User, task and scope
 

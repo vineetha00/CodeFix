@@ -1,7 +1,7 @@
 # CodeFix: an approval-gated coding agent
 
 EE 599 individual agentic application project, **final version** (Fall 2026). Video (3 min, YouTube Unlisted):
-**TODO: add link before Dec 4** · Slides: [docs/presentation/CodeFix_final_presentation.pptx](docs/presentation/CodeFix_final_presentation.pptx) · [video script](docs/presentation/video_script.md) · Report: [docs/report/report.pdf](docs/report/report.pdf) ([source](docs/report/report.md))
+**[https://youtu.be/LyQjUgvUZOA](https://youtu.be/LyQjUgvUZOA)** · Slides: [docs/presentation/CodeFix_final_presentation.pptx](docs/presentation/CodeFix_final_presentation.pptx) · [video script](docs/presentation/video_script.md) · Report: [docs/report/report.pdf](docs/report/report.pdf) ([source](docs/report/report.md))
 
 CodeFix takes a Python repository and a bug report. The agent (Claude, through the Anthropic API) investigates the
 code with tools served over **MCP**, proposes the smallest fix, runs the tests, and applies the edit **only after a
