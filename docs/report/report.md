@@ -157,7 +157,7 @@ sandbox for tests; and its own 39-case evaluation with hidden tests and safety g
 references: Anthropic's *Building Effective Agents* (simple loops, careful tools), the SWE-bench Verified write-up
 (grade against tests the agent never sees) and tau-bench (pass^k for reliability). **Contribution:** all code in
 `src/codefix/` (agent loop and gates, resume, memory, MCP server and workspace rules, sandbox, graders and evaluation
-harness), the 39 cases and their builders, and 195 offline tests, each safety test checked to fail when its
+harness), the 39 cases and their builders, and 198 offline tests, each safety test checked to fail when its
 safeguard is removed.
 
 ## 8. Verification note
@@ -165,7 +165,7 @@ safeguard is removed.
 - **Models used:** `claude-sonnet-5-5` through the Anthropic API for the agent and the baseline (settings and limits
   saved in each results folder's `config.json`); Claude (through Claude Code) helped design, write and test the code
   and documentation. Offline tests use a scripted stand-in model.
-- **How tested:** 195 offline tests (7 need Docker) and `codefix validate-cases` with and without the sandbox (all 39
+- **How tested:** 198 offline tests (7 need Docker) and `codefix validate-cases` with and without the sandbox (all 39
   cases with a gold fix and a do-nothing outcome); real-model evaluation of four systems on all 39 cases with k = 3,
   plus a k = 1 confirmation run inside the sandbox.
 - **Known limitations:** the sandbox is opt-in and the k = 3 evaluation ran without it; approvals and answers are

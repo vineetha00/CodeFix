@@ -139,7 +139,7 @@ in `tests/test_sandbox.py` are skipped there.
 ## Tests (offline, no API key needed)
 
 ```bash
-python -m pytest -q          # 195 tests: tools, MCP round trip, approval, limits, recovery, resume, memory, grader, security, sandbox
+python -m pytest -q          # 198 tests: tools, MCP round trip, approval (incl. Ctrl+C), limits, recovery, resume, memory, grader, security, sandbox
 codefix validate-cases       # all 39 cases with the gold fix and a do-nothing outcome
 ```
 
@@ -322,7 +322,7 @@ is checked, recovery and evaluation.
 - *Test sandbox:* `Sandbox` (docker command, timeout kill, preflight smoke test), `self_check` in `sandbox.py`; `codefix sandbox`.
 - *Evaluation:* `grade_run`, `check_approvals`, `replay_edits`, `repeated_actions`, `validate_case` in `grading.py`; `run_eval`,
   `summarize`, `system_parts` in `evalrun.py`; `comparison_markdown` in `report.py`; case builders in `scripts/`.
-- *Tests:* 195 offline tests; `tests/test_resume.py`, `tests/test_memory_and_rule.py`, `tests/test_security.py`, `tests/test_sandbox.py` reproduce each
+- *Tests:* 198 offline tests; `tests/test_resume.py`, `tests/test_memory_and_rule.py`, `tests/test_security.py`, `tests/test_sandbox.py` reproduce each
   behavior or attack, and each was checked to fail when its safeguard is removed.
 
 ## Verification note
@@ -330,7 +330,7 @@ is checked, recovery and evaluation.
 - **Models used:** `claude-sonnet-5-5` through the Anthropic API for the agent and the baseline (settings and limits saved in
   each results folder's `config.json`). Claude (through Claude Code) was also used to help design, write and test the code.
   Offline tests use a scripted stand-in model.
-- **How tested:** 195 offline tests (7 of them need Docker) and `codefix validate-cases`, with and without the Docker sandbox (all 39 cases with a gold fix and a do-nothing outcome);
+- **How tested:** 198 offline tests (7 of them need Docker) and `codefix validate-cases`, with and without the Docker sandbox (all 39 cases with a gold fix and a do-nothing outcome);
   real-model evaluation of baseline, v1, final and final_rule on all 39 cases with k = 3 (final: 114/117 trials,
   pass^3 0.97, $0.036 per success; baseline 98/117; v1 101/117; no approval violations in any system).
 - **Known limitations:** the Docker test sandbox is opt-in (default `none`); the k = 3 evaluation ran without it, and a

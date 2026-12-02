@@ -36,4 +36,4 @@ Here's that failure in the final version. The tests all pass, so nothing reprodu
 
 ## Slide 9: My contribution, and what is still missing
 
-To wrap up: I built the agent, the MCP tools, the approval gate, resume, memory, a Docker sandbox for tests, 39 graded cases and 195 tests. Still missing: the sandbox is opt-in, the reviewer in the evaluation is simulated, and the held-out cases were too easy. Thank you!
+To wrap up: I built the agent, the MCP tools, the approval gate, resume, memory, a Docker sandbox for tests, 39 graded cases and 198 tests. Still missing: the sandbox is opt-in, the reviewer in the evaluation is simulated, and the held-out cases were too easy. Thank you!

@@ -1,7 +1,10 @@
 """Human approval gate. The agent asks an Approver before any mutating tool runs."""
 from __future__ import annotations
 
+import contextlib
 import posixpath
+import signal
+import threading
 import unicodedata
 from dataclasses import dataclass
 from typing import Protocol
@@ -60,6 +63,21 @@ class Responder(Protocol):
     def answer(self, question: HumanQuestion) -> Answer: ...
 
 
+@contextlib.contextmanager
+def _plain_ctrl_c():
+    """While a prompt waits for the human, make Ctrl+C raise KeyboardInterrupt at once. asyncio.run's own SIGINT
+    handler only cancels the task, which a blocking input() does not notice, so the first Ctrl+C was swallowed."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = signal.getsignal(signal.SIGINT)
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
 class InteractiveApprover:
     """Shows the diff in the terminal and waits for y/n."""
 
@@ -68,7 +86,8 @@ class InteractiveApprover:
         print(visible(request.preview))
         while True:
             try:
-                answer = input("Apply this change? [y]es / [n]o (optionally 'n <reason>'): ").strip()
+                with _plain_ctrl_c():
+                    answer = input("Apply this change? [y]es / [n]o (optionally 'n <reason>'): ").strip()
             except EOFError:
                 return Decision(False, "no input available", by="human")
             low = answer.lower()
@@ -83,7 +102,8 @@ class InteractiveApprover:
         print(f"\n=== The agent has a question (step {question.step}) ===")
         print(visible(question.question))
         try:
-            text = input("Your answer (leave blank if you do not know): ").strip()
+            with _plain_ctrl_c():
+                text = input("Your answer (leave blank if you do not know): ").strip()
         except EOFError:
             text = ""
         return Answer(text or "(the human gave no answer)", by="human")
