@@ -38,7 +38,7 @@ model, your own judgement, or your accounts.
 - [ ] Repository another person can run: fresh-clone test after the final commit
 - [x] Updated architecture block diagram: `docs/architecture.md`, `docs/architecture.png`
 - [x] Slides: `docs/presentation/` (deck + video script)
-- [x] YouTube link (Unlisted) in the README and the report: https://youtu.be/LyQjUgvUZOA
+- [x] YouTube link (Unlisted) in the README and the report: https://youtu.be/u1M9JAFAwYY
 - [x] Report: `docs/report/report.pdf` (4 pages including references), with "Comparison with sample projects" and the
       three-bullet verification note; **YOU** read it once and add the video link to its header
 - [x] Record the 3-minute video (suggested structure: user and task; diagram; live demo; metrics vs baseline,

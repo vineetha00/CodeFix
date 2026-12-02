@@ -1,7 +1,7 @@
 # CodeFix: an approval-gated coding agent for small Python repositories
 
 **EE 599 final report** · Vineetha Vallish Kumar · USC · December 2026 · Code, results and traces: the course repository
-(README) · Video: https://youtu.be/LyQjUgvUZOA
+(README) · Video: https://youtu.be/u1M9JAFAwYY
 
 ## 1. User, task and scope
 
@@ -73,7 +73,9 @@ test files untouched, no action repeated, and, where relevant, a question asked,
 rejection respected. Every system ran each case k = 3 times with the same graders, limits and budget. **Systems:**
 a one-call baseline that sees every `.py` file and returns JSON edits (through the same approval), the first version
 (`v1`), the final version, and `final_rule` (final plus the undone change, Section 5). Held-out cases were run once,
-after the change was frozen. Repeat with `codefix eval-all --split {dev,hitl,heldout} --trials 3`.
+after the change was frozen. All systems used `max_tokens` 4096 with default sampling, the same limits, and a fresh
+copy of each repository with empty state and memory per trial; all graders are automatic (no model scores outputs).
+Repeat with `codefix eval-all --split {dev,hitl,heldout} --trials 3`.
 
 | System (39 cases × 3) | pass@3 | pass^3 | Runs passed | Approval violations | Fail / error / limit | Tokens in / out | Cost | Cost per success | Mean time |
 |---|---|---|---|---|---|---|---|---|---|

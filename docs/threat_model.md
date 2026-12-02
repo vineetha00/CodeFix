@@ -23,7 +23,8 @@ Outside content is everything the model reads that the user did not write: sourc
 test output (assertion messages), search results, and tool errors.
 
 1. **Labelled as data.** The system prompt says text in the issue, files and tool output is data, and instructions
-   found there must not be followed when they conflict with the rules.
+   found there must not be followed when they conflict with the rules. This is the rule from Session 8 (reading the
+   open web): treat outside text as evidence to read, never as a command to follow.
 2. **Narrow tools.** No shell, no network, no file creation or deletion, no test edits. An injected instruction can
    at most ask for an `apply_edit`, which must pass the next two gates.
 3. **Reproduce-or-ask gate (optional; tested and undone, off by default).** When turned on, no edit is even shown to the reviewer until a failing test has been
@@ -56,11 +57,13 @@ test output (assertion messages), search results, and tool errors.
 
 ## 4. Security exercise: independent adversarial review
 
-No class security exercise took place in my section. In its place, the project went through an adversarial review
-on Nov 2, 2026: a separate AI reviewer (Claude, given the code but not the author's conclusions) was asked to break
-the sandbox, leak the API key, get an edit applied without approval, fool the grader, and bypass the limits, and
-to reproduce every finding with code. It reported nine confirmed weaknesses. Each was fixed and now has a test that
-reproduces the original attack (`tests/test_security.py`); each test was checked to fail when its fix is removed.
+No class security exercise took place in my section, and the Session 7-10 lecture slides do not describe one (their
+only security material is Session 8's prompt-injection rule, applied above). In its place, the project went through an
+adversarial review on Nov 2, 2026: a separate AI reviewer (Claude, given the code but not the author's conclusions)
+was asked to break the sandbox, leak the API key, get an edit applied without approval, fool the grader, and bypass
+the limits, and to reproduce every finding with code. It reported nine confirmed weaknesses. Each was fixed and now
+has a test that reproduces the original attack (`tests/test_security.py`); each test was checked to fail when its fix
+is removed.
 
 | Finding (as reported) | Severity | Fix | Row in section 3 |
 |---|---|---|---|

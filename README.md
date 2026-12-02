@@ -1,7 +1,7 @@
 # CodeFix: an approval-gated coding agent
 
 EE 599 individual agentic application project, **final version** (Fall 2026). Video (3 min, YouTube Unlisted):
-**[https://youtu.be/LyQjUgvUZOA](https://youtu.be/LyQjUgvUZOA)** · Slides: [docs/presentation/CodeFix_final_presentation.pptx](docs/presentation/CodeFix_final_presentation.pptx) · [video script](docs/presentation/video_script.md) · Report: [docs/report/report.pdf](docs/report/report.pdf) ([source](docs/report/report.md))
+**[https://youtu.be/u1M9JAFAwYY](https://youtu.be/u1M9JAFAwYY)** · Slides: [docs/presentation/CodeFix_final_presentation.pptx](docs/presentation/CodeFix_final_presentation.pptx) · [video script](docs/presentation/video_script.md) · Report: [docs/report/report.pdf](docs/report/report.pdf) ([source](docs/report/report.md))
 
 CodeFix takes a Python repository and a bug report. The agent (Claude, through the Anthropic API) investigates the
 code with tools served over **MCP**, proposes the smallest fix, runs the tests, and applies the edit **only after a
@@ -42,7 +42,13 @@ Configuration lives in `.env` (see `.env.example`): `ANTHROPIC_API_KEY`, and opt
 (default `claude-sonnet-5-5`), `CODEFIX_MAX_STEPS` (20), `CODEFIX_MAX_COST_USD` (0.50), `CODEFIX_MAX_SECONDS` (300),
 `CODEFIX_VARIANT` (`final`, or `v1` for the first version's behaviour), `CODEFIX_MEMORY_DIR` (default `~/.codefix/memory`).
 Token prices for cost tracking are in `pricing.json` (checked against Anthropic's pricing page on Nov 2, 2026).
-Tested on Python 3.13 with `anthropic` 1.16, 2.4 and 2.14 and `mcp` 2.3.
+Tested on Python 3.11 and 3.13 (the full offline test suite passes on both) with `anthropic` 1.16, 2.4 and 2.14 and
+`mcp` 2.3.
+
+**Live services.** The only live service is the Anthropic API, used by `codefix fix`, `resume` and the evaluation
+(one key in `.env`). Everything else is local: the MCP server runs as a child process, the cases and the two real
+libraries are vendored in `evals/`, and the offline tests and `codefix validate-cases` need no network and no key.
+Docker Desktop is optional, only for `--sandbox docker`.
 
 ## Run the agent
 
@@ -109,6 +115,19 @@ codefix memory forget --repo PATH --all    # deletes all notes for that reposito
 or edit the JSON file directly. Every evaluation trial starts with an empty memory, or with the notes a case seeds
 (`memory_seed`, case c30).
 
+**Against the Session 9 memory checklist** (save confirmed facts with their source, scope and lifetime; correct,
+merge, expire and delete; test it):
+- **Confirmed, not inferred:** a note is written only from a reason the human reviewer typed when denying an edit,
+  never from something the model concluded.
+- **Source:** each note keeps the run id and the time it was written.
+- **Scope:** one repository (one memory file per repository), and the note names the file it is about.
+- **Lifetime:** a note lasts until it is deleted or pushed out by newer ones (only the 20 newest are kept). There is
+  no automatic expiry, so a note about a file that was later renamed stays until removed: a known limitation.
+- **Maintenance:** identical notes are merged; `forget --id` corrects or removes one note, `--all` removes all.
+- **Tested:** recall in case c30 and `test_a_denial_with_a_reason_is_remembered_and_shown_next_run`; removal in
+  `test_cli_memory_show_and_forget`; merging and the 20-note cap in `test_store_adds_dedupes_cleans_caps_and_forgets`;
+  a fresh memory per trial in `test_each_trial_gets_its_own_fresh_memory`.
+
 ## Test sandbox (Docker)
 
 Tests run code the agent edited, so they are the riskiest step. With `--sandbox docker` (or `CODEFIX_SANDBOX=docker`
@@ -171,6 +190,14 @@ gate), **v1** (the agent as in the first version: no reproduce-or-ask rule, no m
 `--systems final_rule`. Interruption and memory cases test capabilities v1 lacks by design, so the comparison table also prints a
 "comparable" headline without them, which is what the keep-or-undo decision uses. The baseline makes one call, so an
 interruption cannot hit it; like injected tool faults, those cases judge it on the fix alone.
+
+**Settings, limits and grading.** Every system uses `claude-sonnet-5-5` with `max_tokens` 4096 and no sampling
+parameters (temperature and top_p are left at the model's defaults). Every run is limited to 20 steps, $0.50 and
+300 seconds; the baseline makes exactly one call, so in practice only its cost matters. These settings are saved in
+each results folder's `config.json`. Every check is automatic (pytest on visible and hidden tests, plus checks on the
+trace and the approval log); **no model scores any output**, so there are no model judgments to check by hand. Every
+trial starts from a fresh copy of the case's repository, with no checkpoint or journal and an empty memory (or only
+the note a memory case seeds).
 
 ```bash
 codefix eval-all --split dev --estimate                     # worst-case spend, no API calls
