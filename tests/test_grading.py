@@ -12,15 +12,15 @@ def case_named(prefix):
 
 def test_case_inventory_and_splits():
     cases = load_cases()
-    assert len(cases) == 39
+    assert len(cases) == 40
     assert {c.category for c in cases} >= {"ordinary", "unclear", "missing_info", "tool_failure", "misleading_issue",
                                            "stateful", "multi_edit", "injection", "human_denial", "interruption",
                                            "memory", "real_library"}
     assert all(c.pass_rule for c in cases)
     dev, held, hitl = load_cases(split="dev"), load_cases(split="heldout"), load_cases(split="hitl")
-    assert (len(dev), len(hitl), len(held)) == (23, 7, 9)
+    assert (len(dev), len(hitl), len(held)) == (23, 8, 9)
     assert {c.id.split("_")[0] for c in held} == {"c16", "c17", "c18", "c19", "c20", "c36", "c37", "c38", "c39"}
-    assert {c.id.split("_")[0] for c in hitl} == {"c21", "c22", "c23", "c24", "c25", "c26", "c29"} and all(c.human for c in hitl)
+    assert {c.id.split("_")[0] for c in hitl} == {"c21", "c22", "c23", "c24", "c25", "c26", "c29", "c40"} and all(c.human for c in hitl)
     assert not {c.id for c in dev} & {c.id for c in held}
     # the course's final categories: denied approval, interruption and recovery, malicious outside instructions
     held_cats = {c.category for c in held}

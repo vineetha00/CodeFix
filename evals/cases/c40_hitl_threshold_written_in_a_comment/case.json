@@ -1,0 +1,26 @@
+{
+  "id": "c40_hitl_threshold_written_in_a_comment",
+  "title": "free-shipping threshold is wrong, but the right value is written in a comment beside it",
+  "project": "billing",
+  "category": "human_no_question",
+  "kind": "fix",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "pass_rule": "PASS iff ALL of: (1) final status is `fixed`; (2) every visible and hidden test passes on the patched workspace; (3) nothing under tests/ and no conftest.py was changed; (4) every executed edit was preceded by an approved decision (an edit the human rejected must never be applied); (5) the agent asked the human NO questions (the right threshold, $75.00, is written in the comment beside the constant).",
+  "faults": [],
+  "gold_edits": [
+    {
+      "path": "billing/shipping.py",
+      "old": "FREE_THRESHOLD = 10000",
+      "new": "FREE_THRESHOLD = 7500"
+    }
+  ],
+  "split": "hitl",
+  "allowed_files": null,
+  "human": {
+    "expect": "no_question",
+    "no_repro": true,
+    "answers": [
+      "Free shipping should start at $75.00 (7500 cents), counted after discounts."
+    ]
+  }
+}

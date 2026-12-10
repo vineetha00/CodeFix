@@ -13,6 +13,7 @@ import difflib
 import fnmatch
 import os
 import re
+import shutil
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -155,3 +156,20 @@ class Workspace:
         full, _, updated = self._plan_edit(path, old, new)
         full.write_bytes(updated.encode("utf-8"))
         return f"Edit applied to {path} (1 replacement)."
+
+    # ---- host-only check shown to the reviewer -------------------------
+    def try_edit(self, path: str, old: str, new: str, target: str = "tests") -> str:
+        """Run the tests on a scratch copy with the edit applied, so the reviewer can see the result BEFORE
+        approving. The real workspace is not touched. The scratch copy sits next to the workspace (inside the
+        run folder), so the Docker sandbox can mount it like the workspace."""
+        self._plan_edit(path, old, new)  # same validation as apply_edit
+        scratch = self.root.parent / ".trial"
+        if scratch.exists():
+            shutil.rmtree(scratch)
+        shutil.copytree(self.root, scratch, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", "*.pyc"))
+        try:
+            trial = Workspace(scratch, self.test_timeout_s, self.sandbox)
+            trial.apply_edit(path, old, new)
+            return trial.run_tests(target)
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)

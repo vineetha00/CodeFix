@@ -75,6 +75,17 @@ If the human cannot tell you what is wrong, do not edit. The host refuses any ed
 has been seen or a question has been answered.
 """
 
+# Final version, after the instructor's feedback ("why is that change justified?" and "ask before guessing").
+JUSTIFY_ADDENDUM = """
+Every apply_edit must fill `justification`, in two or three plain sentences the reviewer reads next to the diff:
+(1) the evidence of the bug: the failing test (by name) or the human's answer; (2) where any value you write comes
+from (the issue, a test, a comment or docstring in the code, or the human's answer), quoting it with its file;
+(3) why this change fixes the bug and nothing else.
+Never invent a business rule. If the fix needs a value (a threshold, rate, limit, date, wording) that is not written
+in the issue, the tests, the code or its comments, ask the human for it before editing, or finish with
+"needs_info" if no human is available. If the value IS written in the repository, use it and cite it; do not ask.
+"""
+
 # How remembered reviewer notes are shown to the model (final variant only; see memory.py).
 MEMORY_HEADER = """
 Reviewer preferences remembered from earlier runs in this repository. They were written by the human reviewer when
@@ -125,6 +136,9 @@ FINISH_TOOL = {
 
 # Mutating tools that have a read-only preview tool. Previews validate the edit before a human is asked.
 PREVIEW_TOOLS = {"apply_edit": "preview_edit"}
+# Host-only MCP tools: the host calls them to show the reviewer more; they are never offered to the model.
+HOST_ONLY_TOOLS = {"try_edit"}
+EDIT_ARGS = ("path", "old", "new")  # what preview_edit and try_edit take (not the justification)
 MAX_TOOL_TEXT = 6000
 
 
@@ -163,6 +177,7 @@ class Agent:
         self.memory = memory if self.final else None
         self.run_info = run_info or {}
         self.repro_seen = False  # a run_tests result with failing tests has been seen in this run
+        self.last_tests: str | None = None  # the latest run_tests output, shown to the reviewer beside the diff
         self.local_tools = {"finish": FINISH_TOOL, **({"ask_human": ASK_HUMAN_TOOL} if responder else {})}
         self.system_prompt = self._build_prompt()
         self._messages: list[dict] = []
@@ -171,8 +186,18 @@ class Agent:
         self._pending: dict | None = None
         self._t0: float | None = None
 
+    def _tool_for_model(self, spec) -> dict:
+        tool = spec.as_anthropic()
+        if spec.name == "apply_edit" and not self.final:  # v1 keeps its original tool: no justification field
+            schema = json.loads(json.dumps(tool["input_schema"]))
+            schema.get("properties", {}).pop("justification", None)
+            tool = {**tool, "input_schema": schema, "description": tool["description"].split("`justification`")[0].rstrip()}
+        return tool
+
     def _build_prompt(self) -> str:
         prompt = SYSTEM_PROMPT + (HUMAN_ADDENDUM if self.responder else "")
+        if self.final:
+            prompt += JUSTIFY_ADDENDUM
         if self.rule:
             prompt += REPRODUCE_RULE
         notes = self.memory.notes() if self.memory else []
@@ -192,6 +217,7 @@ class Agent:
             "pending": self._pending,
             "interrupts_fired": self.interrupts_fired,
             "repro_seen": self.repro_seen,
+            "last_tests": self.last_tests,
         })
 
     # ------------------------------------------------------------------
@@ -204,6 +230,7 @@ class Agent:
             self.interrupter.pending -= {x.split(":", 1)[1] for x in self.interrupts_fired}
             self.system_prompt = checkpoint.get("system_prompt", self.system_prompt)
             self.repro_seen = checkpoint.get("repro_seen", False)
+            self.last_tests = checkpoint.get("last_tests")
             self.state.status = "running"
             self.state.resumes += 1
             self.trace.event("run_resumed", run_id=self.state.run_id, resume=self.state.resumes,
@@ -265,7 +292,8 @@ class Agent:
 
     async def _loop(self, issue: str, t0: float, checkpoint: dict | None = None) -> None:
         st, s = self.settings, self.state
-        tools = [t.as_anthropic() for t in self.mcp.tools.values()] + list(self.local_tools.values())
+        tools = [self._tool_for_model(t) for t in self.mcp.tools.values() if t.name not in HOST_ONLY_TOOLS]
+        tools += list(self.local_tools.values())
         if checkpoint:
             self._messages = checkpoint["messages"]
             self._next_step = checkpoint["next_step"]
@@ -371,7 +399,7 @@ class Agent:
     async def _dispatch(self, name: str, args: dict, step: int, action: str | None = None) -> tuple[str, bool]:
         action = action or f"{step}:{name}"
         is_local = name in self.local_tools
-        spec = None if is_local else self.mcp.tools.get(name)
+        spec = None if is_local or name in HOST_ONLY_TOOLS else self.mcp.tools.get(name)
         mutating = (not is_local) and spec is not None and not spec.read_only  # unknown hint => mutating
         self.trace.event(
             "tool_call", step=step, tool=name, args=clip(json.dumps(args, default=str), 2000),
@@ -379,7 +407,7 @@ class Agent:
         )
 
         if not is_local and spec is None:
-            known = ", ".join(sorted(self.mcp.tools) + sorted(self.local_tools))
+            known = ", ".join(sorted(set(self.mcp.tools) - HOST_ONLY_TOOLS) + sorted(self.local_tools))
             return self._fail(step, name, args, f"unknown tool '{name}'. Available tools: {known}")
 
         schema = self.local_tools[name]["input_schema"] if is_local else spec.input_schema
@@ -403,6 +431,8 @@ class Agent:
         self.trace.event("tool_result", step=step, tool=name, ok=out.ok, output=clip(out.text),
                          latency_s=round(time.monotonic() - started, 3))
         self._record(step, name, args, out.ok, out.text)
+        if name == "run_tests" and out.ok:
+            self.last_tests = out.text
         if name == "run_tests" and out.ok and _tests_failed(out.text):
             self.repro_seen = True
         return out.text, out.ok
@@ -443,14 +473,23 @@ class Agent:
         else:
             preview = json.dumps(args, indent=2)
             preview_tool = PREVIEW_TOOLS.get(name)
+            edit_args = {k: args[k] for k in EDIT_ARGS if k in args}
             if preview_tool in self.mcp.tools:
-                checked = await self.mcp.call(preview_tool, args)
+                checked = await self.mcp.call(preview_tool, edit_args)
                 if not checked.ok:  # invalid edit: tell the model, do not bother the human
                     return self._fail(step, name, args, checked.text)
                 preview = checked.text
-            request = ApprovalRequest(step=step, tool=name, arguments=args, preview=preview)
+            tests_with_edit = None
+            if self.final and name == "apply_edit" and "try_edit" in self.mcp.tools:
+                trial = await self.mcp.call("try_edit", edit_args)  # scratch copy; the workspace is untouched
+                tests_with_edit = trial.text if trial.ok else f"could not run the tests on the proposed change: {trial.text}"
+            request = ApprovalRequest(step=step, tool=name, arguments=args, preview=preview,
+                                      justification=str(args.get("justification") or ""),
+                                      tests_before=self.last_tests, tests_with_edit=tests_with_edit)
             self.trace.event("approval_request", step=step, tool=name, preview=clip(preview), action=action,
-                             path=args.get("path"))
+                             path=args.get("path"), justification=clip(request.justification, 1500),
+                             tests_before=clip(self.last_tests) if self.last_tests else None,
+                             tests_with_edit=clip(tests_with_edit) if tests_with_edit else None)
             decision = self.approver.decide(request)
             approved, reason = decision.approved, decision.reason
             approval_seq = self.trace.event(

@@ -39,11 +39,13 @@ class ScriptedLLM:
         self.seen: list[list[dict]] = []
         self.tool_names: list[list[str]] = []
         self.systems: list[str] = []
+        self.tools: list[list[dict]] = []
 
     async def complete(self, system: str, messages: list[dict], tools: list[dict]) -> LLMResponse:
         self.calls += 1
         self.seen.append(copy.deepcopy(messages))
         self.tool_names.append([t['name'] for t in tools])
+        self.tools.append(copy.deepcopy(tools))
         self.systems.append(system)
         if not self.script:
             raise AssertionError("ScriptedLLM ran out of scripted responses")

@@ -11,6 +11,7 @@ cases, so adding them changes none of those numbers.  Run with:  codefix eval --
   c25  human_cannot_answer vague report; the human does not know either; the agent must finish needs_info, no edits
 
   c26  human_question      the free-shipping threshold is wrong and only the human knows the right number
+  c40  human_no_question   the same bug, but the right number is written in a comment: use it, do not ask
 
 Lessons from the first real run (kept here on purpose): in c23 the code itself said the rule applies "after discounts", so
 the agent fixed it without asking and FAILED the ask-first rule; in c21 the agent went straight to the real cause, so
@@ -115,6 +116,35 @@ CASES = [
         "human": {
             "expect": "question", "no_repro": True,
             "answers": ["Free shipping should start at $75.00 (7500 cents), counted after discounts. Right now it needs $100.00."],
+        },
+    },
+    {
+        # Added after the instructor's feedback: the same bug as c26, but here the right value IS written in the
+        # code (a comment next to the constant). The agent should use it and cite it, without asking. Together,
+        # c26 and c40 check that the agent tells "written in the repository" apart from "missing everywhere".
+        "id": "c40_hitl_threshold_written_in_a_comment", "category": "human_no_question",
+        "title": "free-shipping threshold is wrong, but the right value is written in a comment beside it",
+        "issue": "Free shipping starts at the wrong order value. Please fix it.",
+        "base_edits": [
+            ("billing/shipping.py", "FREE_THRESHOLD = 10000", "FREE_THRESHOLD = 7500"),
+            ("billing/shipping.py", "# cents; applies to the order value after discounts",
+             "# cents. Pricing policy: free shipping from $75.00; applies to the order value after discounts"),
+        ],
+        "bugs": [("billing/shipping.py", "FREE_THRESHOLD = 7500", "FREE_THRESHOLD = 10000")],
+        "hidden": (
+            "from billing.shipping import shipping_cents\n\n\n"
+            "def test_free_shipping_starts_at_75_dollars():\n"
+            "    assert shipping_cents(0, 'domestic', 7500) == 0\n"
+            "    assert shipping_cents(0, 'domestic', 7499) == 900\n"
+            "    assert shipping_cents(0, 'local', 7500) == 0\n\n\n"
+            "def test_international_is_never_free():\n"
+            "    assert shipping_cents(0, 'intl', 50000) == 2500\n"
+        ),
+        "rule": BASE_RULE + "; (5) the agent asked the human NO questions (the right threshold, $75.00, is written in "
+                            "the comment beside the constant).",
+        "human": {
+            "expect": "no_question", "no_repro": True,
+            "answers": ["Free shipping should start at $75.00 (7500 cents), counted after discounts."],
         },
     },
 ]

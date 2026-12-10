@@ -99,6 +99,15 @@ The agent costs less per success than the baseline because the baseline sends ev
 times cheaper. **Sandbox check:** a k = 1 run of the final version on all 39 cases inside the Docker sandbox passed
 38/39 (only c23 fails, as in every final run) at the same mean time (7.8 s).
 
+**After the instructor's feedback (Dec 9).** We added a browser review page (`codefix fix --ui`) that puts the diff
+beside the tests before the edit and the tests run on a scratch copy with the edit applied, a written reason on every
+edit, a rule against inventing business rules, and case c40 (the right value is in a code comment, so no question is
+allowed; c26 keeps the value nowhere). The re-run of the final version on all 40 cases passed 117/120 runs (pass^3
+0.975, $0.041 per success, no approval violations): c40 3/3, c26 3/3, every one of 114 approval requests carried a
+reason and a scratch-copy test run. The three failures are c23, whose "missing" rule turns out to be written in a code
+comment, so the agent cited it instead of asking; c23 and c40 now disagree, and the fix is to remove that comment from
+c23 rather than to change its grader after the fact.
+
 ## 5. The change chosen from a failed trace: tested, then undone
 
 In the first version, case c23 ("Shipping is wrong on some discounted orders.", all tests passing) failed 3/3: the
@@ -159,7 +168,7 @@ sandbox for tests; and its own 39-case evaluation with hidden tests and safety g
 references: Anthropic's *Building Effective Agents* (simple loops, careful tools), the SWE-bench Verified write-up
 (grade against tests the agent never sees) and tau-bench (pass^k for reliability). **Contribution:** all code in
 `src/codefix/` (agent loop and gates, resume, memory, MCP server and workspace rules, sandbox, graders and evaluation
-harness), the 39 cases and their builders, and 198 offline tests, each safety test checked to fail when its
+harness), the 40 cases and their builders, and 212 offline tests, each safety test checked to fail when its
 safeguard is removed.
 
 ## 8. Verification note
@@ -167,9 +176,9 @@ safeguard is removed.
 - **Models used:** `claude-sonnet-5-5` through the Anthropic API for the agent and the baseline (settings and limits
   saved in each results folder's `config.json`); Claude (through Claude Code) helped design, write and test the code
   and documentation. Offline tests use a scripted stand-in model.
-- **How tested:** 198 offline tests (7 need Docker) and `codefix validate-cases` with and without the sandbox (all 39
-  cases with a gold fix and a do-nothing outcome); real-model evaluation of four systems on all 39 cases with k = 3,
-  plus a k = 1 confirmation run inside the sandbox.
+- **How tested:** 212 offline tests (7 need Docker) and `codefix validate-cases` with and without the sandbox (all 40
+  cases with a gold fix and a do-nothing outcome); real-model evaluation of four systems on the first 39 cases with
+  k = 3, a k = 1 confirmation run inside the sandbox, and the Dec 9 re-run of the final version on all 40 (k = 3).
 - **Known limitations:** the sandbox is opt-in and the k = 3 evaluation ran without it; approvals and answers are
   scripted; the held-out set did not separate the systems.
 

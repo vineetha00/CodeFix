@@ -1,0 +1,29 @@
+{
+  "system": "v1",
+  "kind": "agent",
+  "variant": "v1",
+  "trials": 3,
+  "settings": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 4096,
+    "sampling": "model defaults (no sampling parameters sent)",
+    "max_steps": 20,
+    "max_cost_usd": 0.5,
+    "max_seconds": 300.0,
+    "max_tool_calls_per_turn": 8,
+    "max_questions": 3,
+    "test_timeout_s": 30,
+    "variant": "v1",
+    "reproduce_rule": false,
+    "sandbox": "docker",
+    "sandbox_image": "codefix-sandbox:1"
+  },
+  "cases": [
+    "c40_hitl_threshold_written_in_a_comment"
+  ],
+  "approval": "auto-approve",
+  "simulated_human_cases": [
+    "c40_hitl_threshold_written_in_a_comment"
+  ],
+  "max_total_cost_usd": null
+}

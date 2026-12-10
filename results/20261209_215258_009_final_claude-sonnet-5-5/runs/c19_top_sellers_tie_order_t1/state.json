@@ -1,0 +1,66 @@
+{
+  "run_id": "c19_top_sellers_tie_order_t1",
+  "system": "agent",
+  "issue": "top_skus() lists tied products in the order they were first sold. Ties should be ordered alphabetically by sku: [('b', 2), ('a', 2), ('c', 1)] with n=2 should give a then b.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c19_top_sellers_tie_order",
+  "status": "fixed",
+  "summary": "I changed the sort key in top_skus() in billing/report.py to `(-qty, sku)`, so tied products are ordered alphabetically by sku. All 27 tests pass. I didn't add a test for the issue's own example (`[('b', 2), ('a', 2), ('c', 1)]` with n=2).",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def top_skus\"}",
+      "ok": true,
+      "result": "billing/report.py:18: def top_skus(sales: list[tuple[str, int]], n: int) -> list[tuple[str, int]]:"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/report.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Reports over many invoices.\"\"\"\n   2 | from collections import defaultdict\n   3 | from datetime import date\n   4 | \n   5 | \n   6 | def month_key(d: date) -> str:\n   7 |     return f\"{d.year:04d}-{d.month:02d}\"\n   8 | \n   9 | \n  10 | def revenue_by_month(rows: list[tuple[date, int]]) -> dict... [truncated 980 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/report.py\", \"old\": \"key=lambda kv: -kv[1])\", \"new\": \"key=lambda kv: (-kv[1], kv[0]))\", \"justification\": \"The issue says ties in top_skus() should be ordered alphabetically by sku (e.g. a before b); the docstring in billing/report.py says the same: \\\"ties are ordered alphabetically ... [truncated 134 chars]",
+      "ok": true,
+      "result": "Edit applied to billing/report.py (1 replacement).",
+      "action": "3:toolu_01YRbxPeScgqETSr9j6M2S19"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.03s\n"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"I changed the sort key in top_skus() in billing/report.py to `(-qty, sku)`, so tied products are ordered alphabetically by sku. All 27 tests pass. I didn't add a test for the issue's own example (`[('b', 2), ('a', 2), ('c', 1)]` with n=2).\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/report.py",
+      "old": "key=lambda kv: -kv[1])",
+      "new": "key=lambda kv: (-kv[1], kv[0]))",
+      "action": "3:toolu_01YRbxPeScgqETSr9j6M2S19"
+    }
+  ],
+  "input_tokens": 10503,
+  "output_tokens": 557,
+  "cost_usd": 0.026576,
+  "elapsed_s": 5.746,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

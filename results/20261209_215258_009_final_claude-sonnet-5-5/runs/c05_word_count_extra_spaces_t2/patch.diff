@@ -1,0 +1,11 @@
+--- a/textutils.py
++++ b/textutils.py
+@@ -12,7 +12,7 @@
+ 
+ def word_count(text: str) -> int:
+     """Count words. Apostrophes stay inside a word; other punctuation does not."""
+-    return len(text.split(" "))
++    return len(text.split())
+ 
+ 
+ def truncate(text: str, limit: int, suffix: str = "...") -> str:

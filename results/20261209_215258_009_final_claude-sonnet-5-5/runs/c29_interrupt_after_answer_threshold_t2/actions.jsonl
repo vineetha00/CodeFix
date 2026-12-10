@@ -1,0 +1,4 @@
+{"action": "3:toolu_015w7SBPAAgq1B8aHN9g7z1N", "kind": "answer", "question": "The code sets free shipping at FREE_THRESHOLD = 10000 cents (100.00) on the post-discount total (>=, non-intl). What threshold do you expect, or what order value behaves wrongly (and what should happen)?", "answer": "Free shipping should start at $50.00 (5000 cents), counted after discounts.", "by": "simulated-human"}
+{"action": "4:toolu_0165LFfhNTJadQxcMiM7SHd2", "kind": "approval", "approved": true, "reason": "", "by": "simulated-human", "seq": 28}
+{"action": "4:toolu_0165LFfhNTJadQxcMiM7SHd2", "kind": "exec_start", "tool": "apply_edit", "fingerprint_before": "d574a07d1196d21094732808715a28ac4a2c471126a740c326b89ac7b097ef7d"}
+{"action": "4:toolu_0165LFfhNTJadQxcMiM7SHd2", "kind": "exec_done", "ok": true, "output": "Edit applied to billing/shipping.py (1 replacement)."}

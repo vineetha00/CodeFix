@@ -109,11 +109,21 @@ def build_server(ws: Workspace, faults: FaultInjector) -> MCPServer:
 
     @server.tool(annotations=mutating)
     @guarded
-    def apply_edit(path: str, old: str, new: str) -> str:
+    def apply_edit(path: str, old: str, new: str, justification: str = "") -> str:
         """Replace exactly one occurrence of `old` with `new` in an existing .py file (not under tests/).
-        A human reviewer must approve every call. `old` must match the file exactly and be unique."""
+        A human reviewer must approve every call. `old` must match the file exactly and be unique.
+        `justification` is shown to the reviewer: the failing test or human answer that shows the bug, where any
+        value you use comes from, and why this change fixes it."""
         faults.check("apply_edit")
         return ws.apply_edit(path, old, new)
+
+    @server.tool(annotations=read_only)
+    @guarded
+    def try_edit(path: str, old: str, new: str) -> str:
+        """HOST ONLY (not offered to the model): run the tests on a scratch copy with the edit applied, so the
+        reviewer sees the result before approving. The workspace is not changed."""
+        faults.check("try_edit")
+        return ws.try_edit(path, old, new)
 
     return server
 

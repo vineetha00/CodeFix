@@ -1,0 +1,11 @@
+--- a/billing/parse.py
++++ b/billing/parse.py
+@@ -7,7 +7,7 @@
+     parts = line.split(",")
+     if len(parts) != 3:
+         raise ValueError(f"expected 3 fields, got {len(parts)}")
+-    sku, qty, price = parts
++    sku, qty, price = (p.strip() for p in parts)
+     if not sku:
+         raise ValueError("missing sku")
+     quantity = int(qty)

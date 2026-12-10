@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import contextlib
+import os
 import posixpath
 import signal
+import sys
 import threading
 import unicodedata
 from dataclasses import dataclass
@@ -22,6 +24,28 @@ def visible(text: str) -> str:
     return "".join(out)
 
 
+def color_diff(text: str) -> str:
+    """Colour a (made-visible) diff for a terminal: added lines green, removed lines red, headers bold.
+    Only used when stdout is a terminal and NO_COLOR is not set; the text itself is unchanged."""
+    out = []
+    for line in text.splitlines():
+        if line.startswith(("+++", "---")):
+            out.append(f"\033[1m{line}\033[0m")
+        elif line.startswith("+"):
+            out.append(f"\033[32m{line}\033[0m")
+        elif line.startswith("-"):
+            out.append(f"\033[31m{line}\033[0m")
+        elif line.startswith("@@"):
+            out.append(f"\033[36m{line}\033[0m")
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _use_color() -> bool:
+    return sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+
+
 def _norm(path) -> str:
     return posixpath.normpath(str(path or "").replace("\\", "/")).casefold()
 
@@ -32,6 +56,9 @@ class ApprovalRequest:
     tool: str
     arguments: dict
     preview: str  # the diff (or raw arguments) the reviewer is shown
+    justification: str = ""  # the agent's reason for this change (final version)
+    tests_before: str | None = None  # the latest test run before this edit (the failing tests)
+    tests_with_edit: str | None = None  # the tests run on a scratch copy with this edit applied
 
 
 @dataclass
@@ -83,7 +110,15 @@ class InteractiveApprover:
 
     def decide(self, request: ApprovalRequest) -> Decision:
         print(f"\n=== Approval required (step {request.step}): {request.tool} ===")
-        print(visible(request.preview))
+        if request.justification:
+            print("Why (the agent's reason): " + visible(request.justification))
+        shown = visible(request.preview)  # escape codes in the diff are made visible first, then coloured
+        print(color_diff(shown) if _use_color() else shown)
+        from .progress import summarize_tests  # local import: progress imports this module
+        if request.tests_before:
+            print("Tests now:              " + summarize_tests(request.tests_before)[0])
+        if request.tests_with_edit:
+            print("Tests with this change: " + visible(summarize_tests(request.tests_with_edit)[0]))
         while True:
             try:
                 with _plain_ctrl_c():

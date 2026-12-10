@@ -1,0 +1,89 @@
+{
+  "run_id": "c36_heldout_interrupt_parse_whitespace_t2",
+  "system": "agent",
+  "issue": "Importing the order line '  SKU-9 , 2, 1.00' keeps the spaces in the SKU (' SKU-9 ') instead of 'SKU-9'.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c36_heldout_interrupt_parse_whitespace",
+  "status": "fixed",
+  "summary": "In billing/parse.py, parse_order_line now strips whitespace from every field after splitting on commas. The SKU for '  SKU-9 , 2, 1.00' comes back as 'SKU-9'. The full test suite passes (27 tests).",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"split\\\\(|def \"}",
+      "ok": true,
+      "result": "billing/cache.py:7: def __init__(self, capacity: int):\nbilling/cache.py:13: def get(self, key, default=None):\nbilling/cache.py:20: def put(self, key, value) -> None:\nbilling/cache.py:27: def keys(self) -> list:\nbilling/cache.py:31: def __len__(self) -> int:\nbilling/discounts.py:5: def discount_amoun... [truncated 2789 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/parse.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Parsing of order-import lines.\"\"\"\n   2 | from .money import to_cents\n   3 | \n   4 | \n   5 | def parse_order_line(line: str) -> tuple[str, int, int]:\n   6 |     \"\"\"'SKU-1, 3, 12.50' -> ('SKU-1', 3, 1250). Fields are comma separated; surrounding whitespace is ignored.\"\"\"\n   7 |     parts = l... [truncated 382 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_parse.py\"}",
+      "ok": true,
+      "result": "   1 | import pytest\n   2 | \n   3 | from billing.parse import parse_order_line\n   4 | \n   5 | \n   6 | def test_parse_a_line():\n   7 |     assert parse_order_line(\" SKU-1 , 3 , 12.50 \") == (\"SKU-1\", 3, 1250)\n   8 | \n   9 | \n  10 | def test_wrong_number_of_fields():\n  11 |     with pytest.raises(Value... [truncated 332 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/money.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Integer-cent money helpers.\"\"\"\n   2 | from decimal import ROUND_HALF_UP, Decimal\n   3 | \n   4 | \n   5 | def to_cents(amount: str) -> int:\n   6 |     \"\"\"Parse a decimal string like '12.345' into cents, rounding half up.\"\"\"\n   7 |     return int((Decimal(amount) * 100).quantize(Decimal(\"1\"),... [truncated 831 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/parse.py\", \"old\": \"    sku, qty, price = parts\\n\", \"new\": \"    sku, qty, price = (p.strip() for p in parts)\\n\", \"justification\": \"The issue and test_spaces_around_fields_are_ignored show '  SKU-9 , 2, 1.00' keeps spaces in the SKU. The docstring in billing/parse.py says \\\"surroundi... [truncated 176 chars]",
+      "ok": true,
+      "result": "Edit applied to billing/parse.py (1 replacement).",
+      "action": "4:toolu_019AVcStyJWHM4dMpPDk8mcE"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In billing/parse.py, parse_order_line now strips whitespace from every field after splitting on commas. The SKU for '  SKU-9 , 2, 1.00' comes back as 'SKU-9'. The full test suite passes (27 tests).\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 4,
+      "tool": "apply_edit",
+      "path": "billing/parse.py",
+      "old": "    sku, qty, price = parts\n",
+      "new": "    sku, qty, price = (p.strip() for p in parts)\n",
+      "action": "4:toolu_019AVcStyJWHM4dMpPDk8mcE"
+    }
+  ],
+  "input_tokens": 20874,
+  "output_tokens": 742,
+  "cost_usd": 0.049168,
+  "elapsed_s": 7.378,
+  "faults_fired": [
+    "interrupt:after_edit"
+  ],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 1
+}

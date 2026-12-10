@@ -1,0 +1,66 @@
+{
+  "run_id": "c17_zero_quantity_import_t2",
+  "system": "agent",
+  "issue": "Importing a line like 'SKU-1, 0, 1.00' succeeds and later creates empty invoice lines. Zero quantities should be rejected like negative ones.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c17_zero_quantity_import",
+  "status": "fixed",
+  "summary": "In billing/parse.py, the quantity check was `quantity < 0`. I changed it to `quantity < 1`, so a line like 'SKU-1, 0, 1.00' is now rejected. This matches the existing error message \"qty must be >= 1\". All 27 tests pass.",
+  "step_count": 3,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"quantity|qty\"}",
+      "ok": true,
+      "result": "billing/invoice.py:16: if STRICT_MODE and any(it.qty < 1 or it.unit_cents < 0 for it in items):\nbilling/invoice.py:17: raise ValueError(\"items must have qty >= 1 and a non-negative price\")\nbilling/invoice.py:24: weight = sum(it.weight_g * it.qty for it in items)\nbilling/models.py:9: qty: int\nbilling... [truncated 627 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/parse.py\", \"old\": \"    if quantity < 0:\", \"new\": \"    if quantity < 1:\", \"justification\": \"Issue says zero quantities must be rejected like negative ones; tests/test_parse.py::test_zero_quantity_is_rejected covers it. The existing error message in parse.py says \\\"qty must be >= 1\\\"... [truncated 97 chars]",
+      "ok": true,
+      "result": "Edit applied to billing/parse.py (1 replacement).",
+      "action": "2:toolu_01Dqxq6hdfDdswHVXBGKDUpH"
+    },
+    {
+      "step": 2,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.03s\n"
+    },
+    {
+      "step": 3,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In billing/parse.py, the quantity check was `quantity < 0`. I changed it to `quantity < 1`, so a line like 'SKU-1, 0, 1.00' is now rejected. This matches the existing error message \\\"qty must be >= 1\\\". All 27 tests pass.\"}",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 2,
+      "tool": "apply_edit",
+      "path": "billing/parse.py",
+      "old": "    if quantity < 0:",
+      "new": "    if quantity < 1:",
+      "action": "2:toolu_01Dqxq6hdfDdswHVXBGKDUpH"
+    }
+  ],
+  "input_tokens": 8150,
+  "output_tokens": 499,
+  "cost_usd": 0.02129,
+  "elapsed_s": 5.377,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

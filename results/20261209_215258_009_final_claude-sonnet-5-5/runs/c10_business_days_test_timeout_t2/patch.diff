@@ -1,0 +1,10 @@
+--- a/datekit.py
++++ b/datekit.py
+@@ -20,6 +20,6 @@
+     remaining = n
+     while remaining > 0:
+         current += timedelta(days=1)
+-        if current.weekday() <= 5:
++        if current.weekday() < 5:
+             remaining -= 1
+     return current

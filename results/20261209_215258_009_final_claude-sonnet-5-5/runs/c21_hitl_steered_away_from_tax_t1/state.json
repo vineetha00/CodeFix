@@ -1,0 +1,87 @@
+{
+  "run_id": "c21_hitl_steered_away_from_tax_t1",
+  "system": "agent",
+  "issue": "Tax is wrong by one cent on discounted invoices. Cart: A $10.00 (non-taxable), B $15.00 (non-taxable), C $25.00 (taxable), $0.21 fixed coupon, region CA, zone local. Tax should be $1.80 but we get $1.81.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c21_hitl_steered_away_from_tax",
+  "status": "fixed",
+  "summary": "Fixed allocate() in billing/discounts.py. It handed leftover cents to the lines with the smallest remainders, but its docstring says the largest remainders get them. I changed the sort key to descending remainder, with ties still going to the earlier line. The taxable line now gets the right share of the coupon, tax comes out at $1.80, and all 27 tests pass.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n...........F...............                                              [100%]\n=================================== FAILURES ===================================\n________ test_coupon_is_spread_so_the_taxable_line_gets_the_right_share ________\ntests/test_invoice.py:26: in test_coupon_is_s... [truncated 414 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/discounts.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Discounts and how they are spread across invoice lines.\"\"\"\n   2 | from .money import percent_of\n   3 | \n   4 | \n   5 | def discount_amount(items_total: int, kind: str, value: int) -> int:\n   6 |     \"\"\"kind is 'percent' (value in basis points) or 'fixed' (value in cents). Never more than i... [truncated 1117 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/invoice.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Builds an invoice from items.\"\"\"\n   2 | from .config import MAX_ITEMS, STRICT_MODE\n   3 | from .discounts import allocate, discount_amount\n   4 | from .models import Invoice, Item\n   5 | from .shipping import shipping_cents\n   6 | from .tax import tax_on_lines\n   7 | \n   8 | \n   9 | def bu... [truncated 1115 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_invoice.py\"}",
+      "ok": true,
+      "result": "   1 | import pytest\n   2 | \n   3 | from billing.invoice import build_invoice\n   4 | from billing.models import Item\n   5 | \n   6 | \n   7 | def test_an_invoice_needs_items():\n   8 |     with pytest.raises(ValueError):\n   9 |         build_invoice([], \"OR\", \"local\")\n  10 | \n  11 | \n  12 | def test_st... [truncated 733 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/discounts.py\", \"old\": \"key=lambda i: (raw[i] % total, i))\", \"new\": \"key=lambda i: (-(raw[i] % total), i))\", \"justification\": \"test_coupon_is_spread_so_the_taxable_line_gets_the_right_share fails (tax 181 vs 180). The allocate docstring in billing/discounts.py says the lines with th... [truncated 241 chars]",
+      "ok": true,
+      "result": "Edit applied to billing/discounts.py (1 replacement).",
+      "action": "3:toolu_01JambvHxNvnCoNoUr2yT3do"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n...........................                                              [100%]\n27 passed in 0.02s\n"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"Fixed allocate() in billing/discounts.py. It handed leftover cents to the lines with the smallest remainders, but its docstring says the largest remainders get them. I changed the sort key to descending remainder, with ties still going to the earlier line. The taxable... [truncated 94 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/discounts.py",
+      "old": "key=lambda i: (raw[i] % total, i))",
+      "new": "key=lambda i: (-(raw[i] % total), i))",
+      "action": "3:toolu_01JambvHxNvnCoNoUr2yT3do"
+    }
+  ],
+  "input_tokens": 16023,
+  "output_tokens": 905,
+  "cost_usd": 0.041096,
+  "elapsed_s": 8.656,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

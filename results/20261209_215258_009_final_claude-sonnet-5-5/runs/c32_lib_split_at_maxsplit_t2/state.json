@@ -1,0 +1,66 @@
+{
+  "run_id": "c32_lib_split_at_maxsplit_t2",
+  "system": "agent",
+  "issue": "more_itertools.split_at ignores maxsplit by one: list(split_at(range(10), lambda n: n % 2 == 1, maxsplit=2)) gives [[0], [2], [4], [6, 7, 8, 9]] but the docs say [[0], [2], [4, 5, 6, 7, 8, 9]].",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c32_lib_split_at_maxsplit",
+  "status": "fixed",
+  "summary": "Fixed an off-by-one in split_at in more_itertools/more.py. The check that yields the rest of the iterable used `maxsplit == 0` after the counter had been decremented, so it ran one separator too late. It is now `maxsplit == 1`. The full test suite passes (670 passed, 1 skipped). I did not run the issue's example separately, but the docstring doctest for it is the same case.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def split_at\"}",
+      "ok": true,
+      "result": "more_itertools/more.py:1406: def split_at(iterable, pred, maxsplit=-1, keep_separator=False):"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"more_itertools/more.py\", \"start_line\": 1400, \"end_line\": 1460}",
+      "ok": true,
+      "result": "1400 | \n1401 |         return iter(ret())\n1402 |     else:\n1403 |         return iterator\n1404 | \n1405 | \n1406 | def split_at(iterable, pred, maxsplit=-1, keep_separator=False):\n1407 |     \"\"\"Yield lists of items from *iterable*, where each list is delimited by\n1408 |     an item where callable *pre... [truncated 1992 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"more_itertools/more.py\", \"old\": \"            if maxsplit == 0:\\n                yield list(it)\\n                return\\n            buf = []\\n            maxsplit -= 1\\n        else:\\n            buf.append(item)\\n    yield buf\\n\\n\\ndef split_before(\", \"new\": \"            if maxsplit == 1:... [truncated 684 chars]",
+      "ok": true,
+      "result": "Edit applied to more_itertools/more.py (1 replacement).",
+      "action": "3:toolu_0178ztioV2kzUL7T86RpjF5g"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 1323 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"Fixed an off-by-one in split_at in more_itertools/more.py. The check that yields the rest of the iterable used `maxsplit == 0` after the counter had been decremented, so it ran one separator too late. It is now `maxsplit == 1`. The full test suite passes (670 passed, ... [truncated 110 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "more_itertools/more.py",
+      "old": "            if maxsplit == 0:\n                yield list(it)\n                return\n            buf = []\n            maxsplit -= 1\n        else:\n            buf.append(item)\n    yield buf\n\n\ndef split_before(",
+      "new": "            if maxsplit == 1:\n                yield list(it)\n                return\n            buf = []\n            maxsplit -= 1\n        else:\n            buf.append(item)\n    yield buf\n\n\ndef split_before(",
+      "action": "3:toolu_0178ztioV2kzUL7T86RpjF5g"
+    }
+  ],
+  "input_tokens": 12320,
+  "output_tokens": 1033,
+  "cost_usd": 0.03497,
+  "elapsed_s": 20.159,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

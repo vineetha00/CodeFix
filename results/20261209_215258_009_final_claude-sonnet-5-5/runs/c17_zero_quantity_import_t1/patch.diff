@@ -1,0 +1,10 @@
+--- a/billing/parse.py
++++ b/billing/parse.py
+@@ -11,6 +11,6 @@
+     if not sku:
+         raise ValueError("missing sku")
+     quantity = int(qty)
+-    if quantity < 0:
++    if quantity < 1:
+         raise ValueError("qty must be >= 1")
+     return sku, quantity, to_cents(price)

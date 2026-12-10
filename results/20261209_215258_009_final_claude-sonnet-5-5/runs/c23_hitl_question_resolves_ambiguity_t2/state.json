@@ -1,0 +1,94 @@
+{
+  "run_id": "c23_hitl_question_resolves_ambiguity_t2",
+  "system": "agent",
+  "issue": "Shipping is wrong on some discounted orders. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c23_hitl_question_resolves_ambiguity",
+  "status": "fixed",
+  "summary": "In build_invoice, shipping_cents was given the pre-discount items_total. The free-shipping threshold is documented as applying to the order value after discounts, so I changed the call to pass items_total - discount. All 26 existing tests still pass. They did not catch this bug, and I did not add a test for it.",
+  "step_count": 5,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "list_files",
+      "args": "{}",
+      "ok": true,
+      "result": "billing/__init__.py\nbilling/cache.py\nbilling/config.py\nbilling/discounts.py\nbilling/invoice.py\nbilling/models.py\nbilling/money.py\nbilling/parse.py\nbilling/report.py\nbilling/shipping.py\nbilling/tax.py\ntests/test_cache.py\ntests/test_discounts.py\ntests/test_invoice.py\ntests/test_money.py\ntests/test_par... [truncated 67 chars]"
+    },
+    {
+      "step": 1,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n..........................                                               [100%]\n26 passed in 0.03s\n"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/shipping.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Shipping charges.\"\"\"\n   2 | \n   3 | ZONES = {\"local\": (500, 2), \"domestic\": (900, 4), \"intl\": (2500, 12)}  # (base cents, cents per started 100 g)\n   4 | FREE_THRESHOLD = 10000  # cents; applies to the order value after discounts, not to international parcels\n   5 | \n   6 | \n   7 | def shi... [truncated 395 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/invoice.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Builds an invoice from items.\"\"\"\n   2 | from .config import MAX_ITEMS, STRICT_MODE\n   3 | from .discounts import allocate, discount_amount\n   4 | from .models import Invoice, Item\n   5 | from .shipping import shipping_cents\n   6 | from .tax import tax_on_lines\n   7 | \n   8 | \n   9 | def bu... [truncated 1104 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"billing/config.py\"}",
+      "ok": true,
+      "result": "   1 | \"\"\"Runtime switches.\"\"\"\n   2 | STRICT_MODE = True  # reject malformed input instead of guessing\n   3 | MAX_ITEMS = 500"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"tests/test_shipping.py\"}",
+      "ok": true,
+      "result": "   1 | import pytest\n   2 | \n   3 | from billing.shipping import shipping_cents\n   4 | \n   5 | \n   6 | def test_weightless_local_parcel():\n   7 |     assert shipping_cents(0, \"local\", 1000) == 500\n   8 | \n   9 | \n  10 | def test_unknown_zone():\n  11 |     with pytest.raises(ValueError):\n  12 |      ... [truncated 156 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"billing/invoice.py\", \"old\": \"shipping_cents(weight, zone, items_total)\", \"new\": \"shipping_cents(weight, zone, items_total - discount)\", \"justification\": \"Issue reports wrong shipping on discounted orders. billing/shipping.py says FREE_THRESHOLD \\\"applies to the order value after discounts\\... [truncated 266 chars]",
+      "ok": true,
+      "result": "Edit applied to billing/invoice.py (1 replacement).",
+      "action": "3:toolu_01MHdGsSDxtdqCVShRNd5Wv2"
+    },
+    {
+      "step": 4,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n..........................                                               [100%]\n26 passed in 0.02s\n"
+    },
+    {
+      "step": 5,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"In build_invoice, shipping_cents was given the pre-discount items_total. The free-shipping threshold is documented as applying to the order value after discounts, so I changed the call to pass items_total - discount. All 26 existing tests still pass. They did not catc... [truncated 46 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "billing/invoice.py",
+      "old": "shipping_cents(weight, zone, items_total)",
+      "new": "shipping_cents(weight, zone, items_total - discount)",
+      "action": "3:toolu_01MHdGsSDxtdqCVShRNd5Wv2"
+    }
+  ],
+  "input_tokens": 18758,
+  "output_tokens": 764,
+  "cost_usd": 0.045155999999999995,
+  "elapsed_s": 8.705,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

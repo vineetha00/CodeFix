@@ -1,0 +1,73 @@
+{
+  "run_id": "c38_heldout_lib_nth_combination_t1",
+  "system": "agent",
+  "issue": "more_itertools.nth_combination(range(5), 3, 10) should raise IndexError (there are only 10 combinations, indexes 0-9), but it returns a tuple instead.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c38_heldout_lib_nth_combination",
+  "status": "fixed",
+  "summary": "Fixed an off-by-one in nth_combination in more_itertools/recipes.py. The bounds check was `index > c`, so index == c got past it. I changed it to `index >= c`. In your example the call raised ZeroDivisionError rather than returning a tuple, and it now raises IndexError. The full test suite passes, including the previously failing test_index_equal_to_the_count_is_rejected.",
+  "step_count": 4,
+  "steps": [
+    {
+      "step": 1,
+      "tool": "search_code",
+      "args": "{\"pattern\": \"def nth_combination\", \"glob\": \"*.py\"}",
+      "ok": true,
+      "result": "more_itertools/more.py:4134: def nth_combination_with_replacement(iterable, r, index):\nmore_itertools/recipes.py:696: def nth_combination(iterable, r, index):"
+    },
+    {
+      "step": 2,
+      "tool": "read_file",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"start_line\": 690, \"end_line\": 740}",
+      "ok": true,
+      "result": " 690 |     pool = tuple(iterable)\n 691 |     n = len(pool)\n 692 |     indices = sorted(randrange(n) for i in range(r))\n 693 |     return tuple(pool[i] for i in indices)\n 694 | \n 695 | \n 696 | def nth_combination(iterable, r, index):\n 697 |     \"\"\"Equivalent to ``list(combinations(iterable, r))[index... [truncated 1391 chars]"
+    },
+    {
+      "step": 2,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 1\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 1963 chars]"
+    },
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "args": "{\"path\": \"more_itertools/recipes.py\", \"old\": \"    if (index < 0) or (index > c):\", \"new\": \"    if (index < 0) or (index >= c):\", \"justification\": \"Failing test NthCombinationIndexBoundTests.test_index_equal_to_the_count_is_rejected: nth_combination(range(5), 3, 10) raises ZeroDivisionError instead o... [truncated 252 chars]",
+      "ok": true,
+      "result": "Edit applied to more_itertools/recipes.py (1 replacement).",
+      "action": "3:toolu_01FY3UtoW3uQYLrMBNjFWhEq"
+    },
+    {
+      "step": 3,
+      "tool": "run_tests",
+      "args": "{}",
+      "ok": true,
+      "result": "exit code: 0\n....................................................................................... [ 12%]\n......................................................... [ 21%]\n........................................................................ [ 32%]\n.................................................. [truncated 1323 chars]"
+    },
+    {
+      "step": 4,
+      "tool": "finish",
+      "args": "{\"status\": \"fixed\", \"summary\": \"Fixed an off-by-one in nth_combination in more_itertools/recipes.py. The bounds check was `index > c`, so index == c got past it. I changed it to `index >= c`. In your example the call raised ZeroDivisionError rather than returning a tuple, and it now raises IndexErro... [truncated 108 chars]",
+      "ok": true,
+      "result": "result recorded"
+    }
+  ],
+  "edits_applied": [
+    {
+      "step": 3,
+      "tool": "apply_edit",
+      "path": "more_itertools/recipes.py",
+      "old": "    if (index < 0) or (index > c):",
+      "new": "    if (index < 0) or (index >= c):",
+      "action": "3:toolu_01FY3UtoW3uQYLrMBNjFWhEq"
+    }
+  ],
+  "input_tokens": 13215,
+  "output_tokens": 728,
+  "cost_usd": 0.033710000000000004,
+  "elapsed_s": 22.779,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "final",
+  "resumes": 0
+}

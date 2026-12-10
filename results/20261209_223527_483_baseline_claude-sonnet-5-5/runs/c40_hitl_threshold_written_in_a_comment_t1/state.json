@@ -1,0 +1,28 @@
+{
+  "run_id": "c40_hitl_threshold_written_in_a_comment_t1",
+  "system": "baseline",
+  "issue": "Free shipping starts at the wrong order value. Please fix it.",
+  "model": "claude-sonnet-5-5",
+  "case_id": "c40_hitl_threshold_written_in_a_comment",
+  "status": "fixed",
+  "summary": "FREE_THRESHOLD was 10000 cents ($100) but the stated policy is free shipping from $75.00; changed it to 7500.",
+  "step_count": 1,
+  "steps": [],
+  "edits_applied": [
+    {
+      "step": 1,
+      "tool": "apply_edit",
+      "path": "billing/shipping.py",
+      "old": "FREE_THRESHOLD = 10000  # cents.",
+      "new": "FREE_THRESHOLD = 7500  # cents."
+    }
+  ],
+  "input_tokens": 5269,
+  "output_tokens": 282,
+  "cost_usd": 0.013358,
+  "elapsed_s": 2.68,
+  "faults_fired": [],
+  "questions_asked": [],
+  "variant": "baseline",
+  "resumes": 0
+}

@@ -1,0 +1,11 @@
+--- a/billing/discounts.py
++++ b/billing/discounts.py
+@@ -14,7 +14,7 @@
+         amount = value
+     else:
+         raise ValueError(f"unknown discount kind: {kind}")
+-    return amount
++    return min(amount, items_total)
+ 
+ 
+ def allocate(discount: int, subtotals: list[int]) -> list[int]:

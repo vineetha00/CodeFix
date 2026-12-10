@@ -51,6 +51,7 @@ async def execute(
     pricing: dict | None = None,
     responder=None,
     memory_path: Path | None = None,
+    on_event=None,
 ) -> RunState:
     """Copy source_dir into run_dir, run the chosen system on the copy, and save state, trace and patch.
 
@@ -70,7 +71,7 @@ async def execute(
     pricing = pricing or load_pricing()
     if responder is None and hasattr(approver, "answer"):
         responder = approver  # a reviewer who can approve diffs can also answer questions
-    trace = Trace(run_dir / "trace.jsonl")
+    trace = Trace(run_dir / "trace.jsonl", listener=on_event)
     state = RunState(run_id=run_dir.name, system=system, issue=issue, model=settings.model, case_id=case_id,
                      variant=settings.variant if system == "agent" else "baseline")
     state_path = run_dir / "state.json"
@@ -111,6 +112,7 @@ async def resume_run(
     llm: LLM,
     pricing: dict | None = None,
     responder=None,
+    on_event=None,
 ) -> RunState:
     """Continue an interrupted agent run in place: same workspace, same trace (continued), same limits.
 
@@ -132,7 +134,7 @@ async def resume_run(
     tool_faults, interrupt_specs = split_faults(checkpoint.get("faults"))
     memory_path = checkpoint.get("memory_path")
     memory = MemoryStore(Path(memory_path)) if memory_path else None
-    trace = Trace(run_dir / "trace.jsonl", append=True)
+    trace = Trace(run_dir / "trace.jsonl", append=True, listener=on_event)
 
     try:
         async with McpWorkspaceClient(run_dir / "workspace", run_dir / "meta", tool_faults, settings.test_timeout_s,

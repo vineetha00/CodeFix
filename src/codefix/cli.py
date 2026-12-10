@@ -11,6 +11,7 @@ from dotenv import dotenv_values, find_dotenv
 
 from .approval import AutoApprover, InteractiveApprover
 from .config import Settings
+from .progress import ProgressPrinter
 
 
 def _load_env() -> None:
@@ -51,13 +52,40 @@ def _preflight(settings: Settings) -> None:
         sys.exit(f"test sandbox not ready: {e}")
 
 
-def _print_result(state, run_dir) -> None:
-    print(f"\nstatus: {state.status}\nsummary: {state.summary}")
-    print(f"steps: {state.step_count}  tokens: {state.input_tokens} in / {state.output_tokens} out  "
-          f"cost: ${state.cost_usd:.4f}  time: {state.elapsed_s:.1f}s")
-    print(f"run directory: {run_dir}  (trace.jsonl, state.json, checkpoint.json, actions.jsonl, patch.diff, workspace/)")
-    if state.status == "interrupted":
-        print(f"progress is saved; continue with:  codefix resume {run_dir}")
+class _listener:
+    """Sends each trace event to the terminal display and, with --ui, to the browser review page."""
+
+    def __init__(self, printer, review=None):
+        self.printer, self.review = printer, review
+
+    def __call__(self, event):
+        self.printer(event)
+        if self.review:
+            self.review.on_event(event)
+
+
+def _start_review(args):
+    if not getattr(args, "ui", False):
+        return None
+    import webbrowser
+    from .webui import ReviewServer
+    review = ReviewServer().start()
+    print(f"Review page: {review.url}\n(approve or deny edits and answer questions there; Ctrl+C here still stops the run)")
+    if not args.no_browser:
+        webbrowser.open(review.url)
+    return review
+
+
+def _end_review(review, state, run_dir) -> None:
+    if not review:
+        return
+    review.finish(state, run_dir)
+    print(f"\nThe result is on the review page: {review.url}")
+    try:
+        input("Press Enter to close the review page. ")
+    except (EOFError, KeyboardInterrupt):
+        pass
+    review.stop()
 
 
 def cmd_fix(args) -> int:
@@ -72,18 +100,21 @@ def cmd_fix(args) -> int:
         sys.exit("provide --issue or --issue-file")
     from .memory import memory_file_for
 
-    approver = AutoApprover() if args.approve == "auto" else InteractiveApprover()
     run_dir = Path(args.runs_dir) / new_run_id(args.system)
+    review = _start_review(args)
+    approver = AutoApprover() if args.approve == "auto" else (review or InteractiveApprover())
     llm = AnthropicLLM(settings.model, settings.max_tokens)
     faults = [f for f in (args.faults or "").split(",") if f]
     memory_path = None if args.no_memory or args.system == "baseline" else memory_file_for(Path(args.repo))
+    progress = _listener(ProgressPrinter(), review)
     try:
         state = asyncio.run(execute(args.system, issue, Path(args.repo), run_dir, settings, approver, llm, faults,
-                                    memory_path=memory_path))
+                                    memory_path=memory_path, on_event=progress))
     except KeyboardInterrupt:
         print(f"\ninterrupted; progress is saved. Continue with:  codefix resume {run_dir}")
         return 130
-    _print_result(state, run_dir)
+    progress.printer.summary(state, run_dir)
+    _end_review(review, state, run_dir)
     return 0 if state.status in ("fixed", "needs_info") else 1
 
 
@@ -97,16 +128,21 @@ def cmd_resume(args) -> int:
     cp = json.loads((run_dir / "checkpoint.json").read_text(encoding="utf-8")) if (run_dir / "checkpoint.json").exists() else {}
     settings = Settings(**cp["settings"]) if cp.get("settings") else Settings()
     _preflight(settings)  # a run started in the docker sandbox resumes in it
-    approver = AutoApprover() if args.approve == "auto" else InteractiveApprover()
+    review = _start_review(args)
+    approver = AutoApprover() if args.approve == "auto" else (review or InteractiveApprover())
     llm = AnthropicLLM(settings.model, settings.max_tokens)
+    progress = _listener(ProgressPrinter(), review)
+    if review:
+        review.set_issue(cp.get("issue", ""))
     try:
-        state = asyncio.run(resume_run(run_dir, approver, llm))
+        state = asyncio.run(resume_run(run_dir, approver, llm, on_event=progress))
     except (FileNotFoundError, ValueError) as e:
         sys.exit(f"cannot resume: {e}")
     except KeyboardInterrupt:
         print(f"\ninterrupted again; progress is saved. Continue with:  codefix resume {run_dir}")
         return 130
-    _print_result(state, run_dir)
+    progress.printer.summary(state, run_dir)
+    _end_review(review, state, run_dir)
     return 0 if state.status in ("fixed", "needs_info") else 1
 
 
@@ -263,6 +299,9 @@ def main(argv: list[str] | None = None) -> int:
     p_fix.add_argument("--runs-dir", default="runs")
     p_fix.add_argument("--variant", choices=["final", "v1"], default=None, help="agent version (default: final)")
     p_fix.add_argument("--no-memory", action="store_true", help="do not read or update the reviewer memory")
+    p_fix.add_argument("--ui", action="store_true",
+                       help="review in the browser: diff beside the tests and the agent's reason, approve/deny buttons")
+    p_fix.add_argument("--no-browser", action="store_true", help="with --ui: print the page address, do not open it")
     p_fix.add_argument("--reproduce-rule", action="store_true",
                        help="turn on the reproduce-or-ask rule (tested and undone; off by default)")
     common(p_fix)
@@ -271,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
     p_res = sub.add_parser("resume", help="continue an interrupted agent run without repeating completed actions")
     p_res.add_argument("run_dir", help="the run folder printed when the run was interrupted, e.g. runs/agent_...")
     p_res.add_argument("--approve", choices=["ask", "auto"], default="ask")
+    p_res.add_argument("--ui", action="store_true", help="review in the browser (see codefix fix --ui)")
+    p_res.add_argument("--no-browser", action="store_true")
     p_res.set_defaults(func=cmd_resume)
 
     p_mem = sub.add_parser("memory", help="show or delete the reviewer notes remembered for a repository")

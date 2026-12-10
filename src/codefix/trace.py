@@ -14,10 +14,12 @@ def clip(value, limit: int = 4000):
 
 
 class Trace:
-    def __init__(self, path: Path | None = None, append: bool = False):
+    def __init__(self, path: Path | None = None, append: bool = False, listener=None):
         """append=True continues an existing trace (after an interruption) with the next sequence numbers, so
-        approvals recorded before the interruption can still be linked to executions after it."""
+        approvals recorded before the interruption can still be linked to executions after it.
+        listener: optional callable(event), used only for the live progress display; it cannot affect the run."""
         self.path = Path(path) if path else None
+        self.listener = listener
         self.events: list[dict] = []
         self._seq = 0
         self._t0 = time.monotonic()
@@ -43,6 +45,11 @@ class Trace:
         if self.path:
             with self.path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, default=str) + "\n")
+        if self.listener is not None:
+            try:
+                self.listener(rec)
+            except Exception:  # a display problem must never break a run
+                pass
         return self._seq
 
 
