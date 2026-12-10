@@ -22,7 +22,10 @@ Six tools are served by an MCP server over stdio: `list_files`, `read_file`, `se
 `preview_edit` and `apply_edit`; `finish` and `ask_human` are local. Paths are resolved inside a copy of the
 repository; edits must be exact, unique replacements in existing non-test `.py` files. **Human control.** Every tool
 not marked read-only needs approval: the reviewer sees a validated diff (control characters made visible) and
-approves or denies with a reason, which goes back to the model. The agent may ask at most three questions per run.
+approves or denies with a reason, which goes back to the model. Since the feedback, the final version also shows the
+agent's written reason and the tests run on a scratch copy with the edit applied (host-only tool `try_edit`, never
+offered to the model), in the terminal or on a local browser review page (`--ui`). The agent may ask at most three
+questions per run.
 
 **Save and resume (final).** After every model call and tool result the host atomically rewrites `checkpoint.json`
 (conversation, next step, the half-finished turn) and appends to `actions.jsonl`, a write-ahead journal keyed by
@@ -62,7 +65,7 @@ signed; tool output longer than 6,000 characters keeps only its beginning (the l
 
 ## 4. Evaluation
 
-**Cases and protocol.** 39 cases, each with a repository, an issue, visible tests and hidden tests the agent never
+**Cases and protocol.** 39 cases (plus c40, added after the feedback), each with a repository, an issue, visible tests and hidden tests the agent never
 sees: 23 development, 7 human-in-the-loop and 9 held-out cases. Categories cover ordinary bugs, vague or misleading
 reports, missing information, tool failures and timeouts, multi-edit and stateful bugs, prompt injection, denied
 approval (the reviewer rejects a first, correct edit), questions only the human can answer, interruption and
